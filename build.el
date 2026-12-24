@@ -67,9 +67,13 @@
         (concat "| " (string-join head " | ") " |\n|" (apply #'concat (make-list (length head) "---|")) "\n"
                 (mapconcat (lambda (r) (concat "| " (string-join r " | ") " |")) (cdr rows) "\n") "\n"))
     contents))
+;; The text of an example block may lack the final newline, which would glue the
+;; closing fence to the last line and break the page on GitHub.
+(defun b-example-block (block _contents _info)
+  (format "```\n%s\n```\n" (string-trim-right (car (org-export-unravel-code block)) "\n+")))
 (org-export-define-derived-backend 'guide-md 'md
   :translate-alist '((headline . b-headline) (src-block . b-src-block) (table . b-md-table)
-                     (example-block . (lambda (b _c i) (format "```\n%s```\n" (car (org-export-unravel-code b)))))))
+                     (example-block . b-example-block)))
 
 (defun b-prepare (file)
   (insert-file-contents (expand-file-name file b-dir))
