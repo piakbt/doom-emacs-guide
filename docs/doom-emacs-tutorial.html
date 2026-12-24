@@ -1,0 +1,1034 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-12-24 Thu 18:55 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Learn Doom Emacs</title>
+<meta name="generator" content="Org Mode" />
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#22262b;--mut:#626b75;--line:#dde1e6;--code:#f4f6f8;--acc:#7a3fb0;--ins:#0b7a4b;--vis:#a85b00}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1e23;--fg:#d9dde2;--mut:#98a1ab;--line:#363c44;--code:#252a31;--acc:#c59bf0;--ins:#6fd3a0;--vis:#f0b267}}
+*{box-sizing:border-box}html{scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,sans-serif}
+#content{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 5rem}
+h1.title{font-size:2rem;line-height:1.2;margin:.5rem 0}.subtitle{display:block;font-size:1.05rem;font-weight:400;color:var(--mut);margin-top:.4rem}
+h2{font-size:1.55rem;margin:3rem 0 .8rem;padding-top:1rem;border-top:1px solid var(--line)}h3{font-size:1.2rem;margin:2rem 0 .5rem}h4{font-size:1.02rem;margin:1.6rem 0 .4rem}
+a{color:var(--acc)}
+kbd{font:600 .84em/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:.18em .42em;white-space:nowrap}
+kbd{overflow-wrap:anywhere}@media(max-width:600px){kbd{white-space:normal}}pre,table{max-width:100%}#content{overflow-wrap:break-word}
+kbd.i{border-color:var(--ins);color:var(--ins)}kbd.v{border-color:var(--vis);color:var(--vis)}kbd.i+sup,kbd.v+sup{font-size:.62em;margin-left:.15em;color:var(--mut)}
+code{font:.86em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}dt code{font-weight:400;color:var(--mut)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;overflow-x:auto;font:.84em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+dl{margin:1rem 0}dt{margin-top:1rem;line-height:1.9}dd{margin:.2rem 0 0 1.3rem}dd p{margin:.3rem 0 .6rem}
+blockquote{margin:1.2rem 0;padding:.3rem 1rem;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;margin:1rem 0;display:block;overflow-x:auto;border:0}th,td{padding:.4rem .8rem .4rem 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#table-of-contents{margin:2rem 0}#table-of-contents h2{border:0;margin:0;padding:0;font-size:1.1rem}#table-of-contents ul{list-style:none;padding-left:1.1rem;margin:.2rem 0}#text-table-of-contents>ul{padding:0}#text-table-of-contents>ul>li{margin:.4rem 0}
+.footpara{display:inline}.footdef{margin:.5rem 0}
+nav.top{display:flex;gap:1rem;flex-wrap:wrap;font-size:.92rem;margin-bottom:1.5rem}
+li{margin:.25rem 0}ol>li>p,ul>li>p{margin:.2rem 0}
+td code{white-space:normal}td:first-child kbd{margin:.1em 0}
+@media(min-width:1180px){body.ref #content{max-width:none;margin:0 0 0 21rem;padding:2rem 3rem 5rem}body.ref #content>*{max-width:52rem}
+body.ref #table-of-contents{position:fixed;left:0;top:0;bottom:0;width:20rem;margin:0;padding:1.5rem 1rem 2rem 1.5rem;overflow-y:auto;border-right:1px solid var(--line);font-size:.88rem;line-height:1.4}
+body.ref #table-of-contents a{text-decoration:none}}
+td kbd{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="content" class="content">
+<nav class="top"><strong>Tutorial</strong> <a href="doom-emacs-reference.html">Reference</a></nav>
+<h1 class="title">Learn Doom Emacs
+<br />
+<span class="subtitle">A step-by-step tutorial for everyday work</span>
+</h1>
+<div id="table-of-contents" role="doc-toc">
+<h2>Table of Contents</h2>
+<div id="text-table-of-contents" role="doc-toc">
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#lesson-1-the-space-bar-is-the-menu">Lesson 1. The space bar is the menu</a></li>
+<li><a href="#lesson-2-editing-with-modes">Lesson 2. Editing with modes</a></li>
+<li><a href="#lesson-3-files-and-buffers">Lesson 3. Files and buffers</a></li>
+<li><a href="#lesson-4-choosing-from-a-list">Lesson 4. Choosing from a list</a></li>
+<li><a href="#lesson-5-projects">Lesson 5. Projects</a></li>
+<li><a href="#lesson-6-windows">Lesson 6. Windows</a></li>
+<li><a href="#lesson-7-panels-that-come-and-go">Lesson 7. Panels that come and go</a></li>
+<li><a href="#lesson-8-workspaces">Lesson 8. Workspaces</a></li>
+<li><a href="#lesson-9-search-and-change-everywhere">Lesson 9. Search, and change everywhere</a></li>
+<li><a href="#lesson-10-faster-editing">Lesson 10. Faster editing</a></li>
+<li><a href="#lesson-11-managing-files">Lesson 11. Managing files</a></li>
+<li><a href="#lesson-12-git-without-a-terminal">Lesson 12. Git without a terminal</a></li>
+<li><a href="#lesson-13-ask-doom">Lesson 13. Ask Doom</a></li>
+<li><a href="#lesson-14-make-it-yours">Lesson 14. Make it yours</a></li>
+<li><a href="#a-working-day">A working day</a></li>
+<li><a href="#the-one-page-cheat-sheet">The one-page cheat sheet</a></li>
+<li><a href="#what-next">What next</a></li>
+</ul>
+</div>
+</div>
+<p>
+This tutorial takes you from opening Doom Emacs for the first time to using it comfortably for daily work. There are fourteen short lessons. Each one explains a single idea, gives you something to type, and tells you what you should see, so you always know whether it worked.
+</p>
+
+<p>
+Read it with Doom open next to it, and type everything. One or two lessons a day is a good pace: the keys stick through use, not through reading. When you want every option of something, go to the companion <a href="doom-emacs-reference.html">reference</a>; each lesson links to the chapter it belongs to.
+</p>
+<div id="outline-container-before-you-start" class="outline-2">
+<h2 id="before-you-start">Before you start</h2>
+<div class="outline-text-2" id="text-before-you-start">
+<p>
+You need Doom Emacs installed and started at least once. If it is not, follow <a href="https://github.com/doomemacs/core/blob/master/docs/getting_started.org">the official installation guide</a>. This tutorial assumes the default setup: Vim-style keys, and the modules that <code>doom install</code> switches on. You do not need to know Vim; lesson 2 teaches the minimum.
+</p>
+
+<p>
+<b>How keys are written.</b> A space separates keys pressed one after another; a dash joins keys held together.
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Written</th>
+<th scope="col" class="org-left">Press</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><kbd>SPC f f</kbd></td>
+<td class="org-left">Space, then <code>f</code>, then <code>f</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>C-w v</kbd></td>
+<td class="org-left">Hold Control and press <code>w</code>, release, then <code>v</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>M-x</kbd></td>
+<td class="org-left">Hold Alt (Option on a Mac) and press <code>x</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>S</kbd></td>
+<td class="org-left">Shift and <code>s</code>: capital letters mean Shift</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>RET</kbd>, <kbd>ESC</kbd>, <kbd>TAB</kbd></td>
+<td class="org-left">Enter, Escape, Tab</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd class="i" title="Insert state">C-n</kbd><sup>i</sup></td>
+<td class="org-left">the small <code>i</code> means: press this while typing, in Insert mode</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+<b>Make two practice projects.</b> Paste this into a terminal. The lessons rely on these exact files, and you can delete the whole folder afterwards.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-sh"><code>mkdir -p ~/doom-practice/kitchen/src ~/doom-practice/garden
+cd ~/doom-practice/kitchen
+printf '# Kitchen\n\nA tiny project for practising Doom.\nThe soup needs one onion.\n' &gt; README.md
+printf 'onion\ncarrot\npotato\nsalt\n' &gt; shopping.txt
+printf '#!/bin/sh\n# Cook the soup.\nchop() {\n    echo "chopping $1"\n}\n\nchop onion\nchop carrot\necho "soup is ready"\n' &gt; src/soup.sh
+git init -q &amp;&amp; git add . &amp;&amp; git commit -qm "Start"
+cd ~/doom-practice/garden
+printf '# Garden\n\nTomatoes, basil and a cat.\n' &gt; README.md
+printf 'tomato\nbasil\n' &gt; plants.txt
+git init -q &amp;&amp; git add . &amp;&amp; git commit -qm "Start"
+</code></pre>
+</div>
+
+<p>
+<b>If you get lost at any point</b>, press <kbd>ESC</kbd> a couple of times. If something is still half-finished at the bottom of the screen, press <kbd>C-g</kbd>. These two never destroy your work.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-1-the-space-bar-is-the-menu" class="outline-2">
+<h2 id="lesson-1-the-space-bar-is-the-menu">Lesson 1. The space bar is the menu</h2>
+<div class="outline-text-2" id="text-lesson-1-the-space-bar-is-the-menu">
+<p>
+<b>The idea.</b> Doom Emacs is three things stacked together:
+</p>
+
+<ul class="org-ul">
+<li><b>Emacs</b> is the program underneath. Everything you do in it is a <i>command</i> with a name, such as <code>find-file</code>.</li>
+<li><b>Evil</b> is a Vim emulator. It gives you editing by single letters.</li>
+<li><b>Doom</b> adds a selection of packages and one consistent menu of keys that starts with the space bar, called the <i>leader key</i>.</li>
+</ul>
+
+<p>
+You do not memorise the menu. You press <kbd>SPC</kbd> and read it.
+</p>
+
+<p>
+<b>Try it.</b>
+</p>
+
+<ol class="org-ol">
+<li>Start Doom. You see the dashboard: a banner and a short list of actions.</li>
+<li>Press <kbd>SPC</kbd> and wait a second. A panel opens at the bottom, listing what each next key does. Entries with a <code>+</code> are submenus.</li>
+<li>Press <kbd>f</kbd>. The panel now shows the <b>file</b> submenu. The groups are named after their first letter: <code>f</code> file, <code>b</code> buffer, <code>w</code> window, <code>p</code> project, <code>s</code> search, <code>g</code> git, <code>h</code> help, <code>t</code> toggle, <code>o</code> open, <code>q</code> quit.</li>
+<li>Press <kbd>ESC</kbd> to leave without doing anything.</li>
+<li>Press <kbd>SPC h k</kbd>, then <kbd>SPC f f</kbd>. Instead of running the command, Doom opens a panel that tells you which command those keys run. Press <kbd>q</kbd> to close it.</li>
+<li>Press <kbd>SPC :</kbd>. This is the list of <i>all</i> commands. Type <code>toggle line</code> and look at the results: next to many commands you see their keys. Press <kbd>ESC</kbd>.</li>
+</ol>
+
+<p>
+<b>What to take away.</b> Whenever you wonder "how do I…?", there are two answers that always work: open the menu with <kbd>SPC</kbd> and read, or press <kbd>SPC :</kbd> and type a word that describes what you want.
+</p>
+
+<p>
+<b>On your own.</b> Find, using only the menu, the key that opens recent files. Then find it again through <kbd>SPC :</kbd>.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#finding-your-way">Finding your way</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-2-editing-with-modes" class="outline-2">
+<h2 id="lesson-2-editing-with-modes">Lesson 2. Editing with modes</h2>
+<div class="outline-text-2" id="text-lesson-2-editing-with-modes">
+<p>
+<b>The idea.</b> The same letter key does different things depending on the <i>mode</i> (Evil calls it a <i>state</i>). In <b>Normal</b> mode letters are commands: move, delete, copy. In <b>Insert</b> mode they type text. You rest in Normal mode and enter Insert mode only for typing. The mode is shown by the cursor: a block in Normal, a thin bar in Insert.
+</p>
+
+<p>
+This feels slow for a few days. It pays off because most of editing is moving around and changing existing text, and in Normal mode all of that sits under your fingers without Ctrl or the mouse.
+</p>
+
+<p>
+<b>Try it.</b>
+</p>
+
+<ol class="org-ol">
+<li>Press <kbd>SPC f f</kbd>. The prompt at the bottom already contains a folder. Do not delete it, just type <code>~/doom-practice/kitchen/shopping.txt</code> after it and press <kbd>RET</kbd>: a <code>~/</code> in the middle starts the path again from your home folder.</li>
+<li>Move with <kbd>j</kbd> (down), <kbd>k</kbd> (up), <kbd>h</kbd> (left) and <kbd>l</kbd> (right). <kbd>g g</kbd> jumps to the start of the file and <kbd>G</kbd> to the end.</li>
+<li>Put the cursor on the line <code>salt</code> and press <kbd>o</kbd>. A new line opens below and you are in Insert mode. Type <code>pepper</code> and press <kbd>ESC</kbd>. You are back in Normal mode.</li>
+<li>Press <kbd>d d</kbd>. The line is cut. Press <kbd>g g</kbd>, then <kbd>p</kbd>. It is pasted below the first line.</li>
+<li>Press <kbd>u</kbd>: the pasted line disappears. Press <kbd>u</kbd> again: it is back at the end of the list. <kbd>C-r</kbd> twice redoes both steps.</li>
+<li>Move to the word <code>carrot</code> and press <kbd>c i w</kbd>: "change inner word". The word disappears and you are typing. Type <code>cabbage</code>, then <kbd>ESC</kbd>.</li>
+<li>Press <kbd>u</kbd> to take that back.</li>
+<li>Save with <kbd>SPC f s</kbd>.</li>
+</ol>
+
+<p>
+<b>What you should see.</b> The second line of the list is <code>pepper</code>, and a message at the bottom confirms that the file was written.
+</p>
+
+<p>
+The commands worth learning first:
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Keys</th>
+<th scope="col" class="org-left">What they do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><kbd>i</kbd>, <kbd>a</kbd></td>
+<td class="org-left">type before / after the cursor</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>o</kbd>, <kbd>O</kbd></td>
+<td class="org-left">type on a new line below / above</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>w</kbd>, <kbd>b</kbd>, <kbd>e</kbd></td>
+<td class="org-left">next word, previous word, end of word</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>0</kbd>, <kbd>$</kbd></td>
+<td class="org-left">start / end of the line</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>x</kbd></td>
+<td class="org-left">delete one character</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>d d</kbd>, <kbd>y y</kbd>, <kbd>p</kbd></td>
+<td class="org-left">cut a line, copy a line, paste</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>d w</kbd>, <kbd>c w</kbd></td>
+<td class="org-left">delete a word, replace a word</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>v</kbd>, <kbd>V</kbd></td>
+<td class="org-left">select characters / whole lines</td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>.</kbd></td>
+<td class="org-left">repeat the last change</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Notice the grammar: an action (<kbd>d</kbd> delete, <kbd>c</kbd> change, <kbd>y</kbd> copy) followed by a target (<kbd>w</kbd> a word, <kbd>$</kbd> to the end of the line, <kbd>i w</kbd> the word under the cursor). Every action works with every target, so ten keys give you a hundred commands.
+</p>
+
+<p>
+<b>On your own.</b> Copy the line <code>salt</code> and paste it to the top of the list. Then undo until the file is as it was, and save. If you want more practice, run <code>vimtutor</code> in a terminal: it takes half an hour, and what it teaches works here. One difference: in Doom, <kbd>s</kbd> jumps to a pair of characters instead of replacing one (lesson 10).
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#editing-text">Editing text</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-3-files-and-buffers" class="outline-2">
+<h2 id="lesson-3-files-and-buffers">Lesson 3. Files and buffers</h2>
+<div class="outline-text-2" id="text-lesson-3-files-and-buffers">
+<p>
+<b>The idea.</b> When you open a file, Emacs reads it into a <i>buffer</i>. You always edit the buffer; the file on disk changes only when you save. Buffers stay open in the background until you close them, and closing a window does not close a buffer. That is why there is no row of tabs to look after: you have a pile of open buffers and jump to the one you want by name.
+</p>
+
+<p>
+Not every buffer is a file. The dashboard, a help page and a Git status screen are buffers too, and the same keys work in all of them.
+</p>
+
+<p>
+<b>Try it.</b>
+</p>
+
+<ol class="org-ol">
+<li>Open the first file: <kbd>SPC f f</kbd>, then <code>~/doom-practice/kitchen/shopping.txt</code>.</li>
+<li>Open a second one from the same folder: <kbd>SPC .</kbd>, which starts where you already are. Type <code>read</code> and press <kbd>RET</kbd>. You are in <code>README.md</code>.</li>
+<li>Press <kbd>SPC &#96;</kbd> (space, then backtick). You are back in <code>shopping.txt</code>. Press it again. This flips between the last two buffers, and it is the quickest move in Doom.</li>
+<li>Press <kbd>SPC ,</kbd> (space, comma). This is the list of open buffers. Type <code>sho</code> and press <kbd>RET</kbd>.</li>
+<li>Close the current buffer with <kbd>SPC b k</kbd>. The window stays and shows another buffer.</li>
+<li>Get it back with <kbd>SPC f r</kbd>, the list of recent files.</li>
+</ol>
+
+<p>
+<b>What you should see.</b> After step 5 the file is gone from <kbd>SPC ,</kbd>, but still exists on disk and in <kbd>SPC f r</kbd>.
+</p>
+
+<p>
+<b>If you forget to save</b>, Doom asks before closing a modified file buffer, and asks again when you quit Emacs.
+</p>
+
+<p>
+<b>On your own.</b> Open all three files of the kitchen project, then visit each of them again using only <kbd>SPC ,</kbd> and <kbd>SPC &#96;</kbd>.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#files">Files</a>, <a href="doom-emacs-reference.html#buffers">Buffers</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-4-choosing-from-a-list" class="outline-2">
+<h2 id="lesson-4-choosing-from-a-list">Lesson 4. Choosing from a list</h2>
+<div class="outline-text-2" id="text-lesson-4-choosing-from-a-list">
+<p>
+<b>The idea.</b> Files, buffers, commands, search results, projects: Doom always asks for them in the same way, with a list at the bottom of the screen that shrinks while you type. This place is called the <i>minibuffer</i>. Learn it once and you know half of Doom.
+</p>
+
+<p>
+You never have to type a name exactly. Words separated by spaces may come in any order and match anywhere.
+</p>
+
+<p>
+<b>Try it.</b>
+</p>
+
+<ol class="org-ol">
+<li>Press <kbd>SPC :</kbd> and type <code>line num</code>. Now change it to <code>num line</code>. The same commands match.</li>
+<li>Move through the list with <kbd>C-j</kbd> and <kbd>C-k</kbd> (or the arrow keys). Press <kbd>ESC</kbd> to leave.</li>
+<li>Press <kbd>SPC f f</kbd>. In file prompts, <kbd>C-l</kbd> goes into the highlighted folder and <kbd>C-h</kbd> goes up one level. <kbd>C-w</kbd> deletes the word before the cursor. Walk to <code>~/doom-practice/kitchen/src/</code> this way and open <code>soup.sh</code> with <kbd>RET</kbd>.</li>
+<li>Make a new file: <kbd>SPC .</kbd>, type <code>menu.txt</code>, <kbd>RET</kbd>. A name that does not exist yet simply becomes a new, empty buffer. Close it with <kbd>SPC b k</kbd> without saving, and nothing is left behind.</li>
+</ol>
+
+<p>
+<b>A trap.</b> <kbd>RET</kbd> takes the highlighted candidate, not your text. If you want to create <code>soup</code> while <code>soup.sh</code> is highlighted, press <kbd>M-RET</kbd>, which accepts exactly what you typed.
+</p>
+
+<p>
+<b>On your own.</b> Use <kbd>SPC :</kbd> to find and run the command that shows the Doom version. You do not need to know its name.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#choosing-from-lists">Choosing from lists</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-5-projects" class="outline-2">
+<h2 id="lesson-5-projects">Lesson 5. Projects</h2>
+<div class="outline-text-2" id="text-lesson-5-projects">
+<p>
+<b>The idea.</b> A <i>project</i> is a folder under version control. Doom notices it by itself as soon as you open any file inside. From then on you can go to any file by a fragment of its name, without thinking about folders. In daily work this replaces the file tree.
+</p>
+
+<p>
+<b>Try it.</b>
+</p>
+
+<ol class="org-ol">
+<li>Open <code>~/doom-practice/garden/README.md</code> with <kbd>SPC f f</kbd>. That is enough for Doom to learn about the garden project. Kitchen is known already.</li>
+<li>Press <kbd>SPC p p</kbd>, type <code>kitchen</code>, <kbd>RET</kbd>. Doom asks which file to open. Type <code>soup</code>, <kbd>RET</kbd>.</li>
+<li>Press <kbd>SPC SPC</kbd> and type <code>shop</code>, <kbd>RET</kbd>. This finds a file anywhere in the current project.</li>
+<li>Press <kbd>SPC p p</kbd> again and choose <code>garden</code>, then <code>plants</code>. Kitchen is not in the list this time: a project you are already in is left out.</li>
+<li>Press <kbd>SPC ,</kbd>. You see only garden's buffers. Kitchen's have not been closed: they are in another <i>workspace</i>, which is the subject of lesson 8.</li>
+</ol>
+
+<p>
+<b>What you should see.</b> When you switched projects, a short list of workspaces appeared at the bottom of the screen for a moment, with a new one named after the project.
+</p>
+
+<p>
+<b>On your own.</b> Go back to kitchen with <kbd>SPC p p</kbd> and open its README with <kbd>SPC SPC</kbd>. Then open one of your own projects the same way.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#projects">Projects</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-6-windows" class="outline-2">
+<h2 id="lesson-6-windows">Lesson 6. Windows</h2>
+<div class="outline-text-2" id="text-lesson-6-windows">
+<p>
+<b>The idea.</b> In Emacs a <i>window</i> is a pane inside the application, a view onto a buffer. (What your system calls a window, Emacs calls a <i>frame</i>.) Two windows can show two files, or two places in the same file. Closing a window only removes the view.
+</p>
+
+<p>
+All window keys start with <kbd>C-w</kbd>. The same menu is on <kbd>SPC w</kbd>, which is handy while learning because it shows the list.
+</p>
+
+<p>
+<b>Try it.</b> Start in the kitchen project with <code>soup.sh</code> open.
+</p>
+
+<ol class="org-ol">
+<li>Press <kbd>C-w v</kbd>. The screen splits left and right, and both halves show <code>soup.sh</code>.</li>
+<li>Press <kbd>C-w l</kbd> to go to the right window. The directions are the same letters as cursor movement: <kbd>h</kbd> left, <kbd>j</kbd> down, <kbd>k</kbd> up, <kbd>l</kbd> right.</li>
+<li>Open <code>shopping.txt</code> here with <kbd>SPC SPC</kbd>. Now you see two files.</li>
+<li>Press <kbd>C-w s</kbd> to split the current window into upper and lower.</li>
+<li>Press <kbd>C-w m m</kbd>. The current window fills the screen.</li>
+<li>Press <kbd>C-w u</kbd>. The layout comes back. This is undo for windows; it works after any change you regret.</li>
+<li>Press <kbd>C-w =</kbd> to even out the sizes, and <kbd>C-w c</kbd> to close the current window.</li>
+</ol>
+
+<p>
+<b>What you should see.</b> After step 7, two windows remain and no file has been closed.
+</p>
+
+<p>
+<b>A trap.</b> When the last window of a workspace is closed with <kbd>C-w c</kbd>, Doom closes the workspace as well. If you want to get rid of a file and not of a window, use <kbd>SPC b k</kbd>.
+</p>
+
+<p>
+<b>On your own.</b> Arrange <code>README.md</code> on the left, and <code>soup.sh</code> above <code>shopping.txt</code> on the right. Then swap sides: <kbd>C-w L</kbd> (capital) moves the current window to the right.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#windows">Windows</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-7-panels-that-come-and-go" class="outline-2">
+<h2 id="lesson-7-panels-that-come-and-go">Lesson 7. Panels that come and go</h2>
+<div class="outline-text-2" id="text-lesson-7-panels-that-come-and-go">
+<p>
+<b>The idea.</b> Help, command output, a scratch pad: these are temporary. Doom keeps them out of your layout by opening them as <i>popups</i>, panels attached to the bottom or the side of the screen. They appear, you read them, you close them, and your windows are exactly as before.
+</p>
+
+<p>
+<b>Try it.</b>
+</p>
+
+<ol class="org-ol">
+<li>Press <kbd>SPC x</kbd>. A scratch buffer opens at the bottom: a place for notes that belong to no file. Press <kbd>i</kbd>, type a line, press <kbd>ESC</kbd>.</li>
+<li>Press <kbd>SPC x</kbd> again. The panel hides; the text is kept. Press it once more to see your line again, then hide it.</li>
+<li>Press <kbd>SPC h f</kbd>, type <code>save-buffer</code>, <kbd>RET</kbd>. A help panel opens and the cursor is inside it. You can scroll and search it like any buffer.</li>
+<li>Press <kbd>q</kbd>. It closes. <kbd>ESC</kbd> works too, and with <kbd>ESC</kbd> you do not even have to be in the panel.</li>
+<li>Press <kbd>SPC &#126;</kbd> (space, tilde). The last panel returns. The same key hides it. In a graphical window there is a shorter one: <kbd>C-&#96;</kbd>.</li>
+</ol>
+
+<p>
+<b>When a panel deserves more room</b>, turn it into a real window: with the cursor in it, press <kbd>C-&#126;</kbd>. In a terminal, where that key does not arrive, use <kbd>SPC :</kbd> and <code>popup raise</code>.
+</p>
+
+<p>
+<b>What to take away.</b> <kbd>q</kbd> closes a help-like panel, <kbd>ESC</kbd> closes most of them, <kbd>SPC &#126;</kbd> brings the last one back. Panels you type in, like scratch, do not react to <kbd>ESC</kbd>, because there it only means "back to Normal mode".
+</p>
+
+<p>
+<b>On your own.</b> Open help for <code>kill-buffer</code>, go to the main window with <kbd>C-w k</kbd>, come back down to the panel with <kbd>C-w j</kbd>, and close it.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#panels-and-popups">Panels and popups</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-8-workspaces" class="outline-2">
+<h2 id="lesson-8-workspaces">Lesson 8. Workspaces</h2>
+<div class="outline-text-2" id="text-lesson-8-workspaces">
+<p>
+<b>The idea.</b> A <i>workspace</i> is a separate desk. It has its own window layout and its own list of buffers. One project per workspace is the usual way to work, and Doom sets that up for you: you have been using workspaces since lesson 5.
+</p>
+
+<p>
+The levels, from the outside in: a frame holds workspaces, a workspace holds windows, a window shows a buffer, and a buffer may belong to a file.
+</p>
+
+<p>
+<b>Try it.</b>
+</p>
+
+<ol class="org-ol">
+<li>Go to kitchen with <kbd>SPC p p</kbd> (skip this if you are there) and split the screen with <kbd>C-w v</kbd>. Then open garden with <kbd>SPC p p</kbd>.</li>
+<li>Press <kbd>SPC TAB TAB</kbd>. The bottom line lists your workspaces with their numbers; the current one is highlighted.</li>
+<li>Hold Alt and press the number of kitchen, for example <kbd>M-2</kbd>, then the number of garden, for example <kbd>M-3</kbd>. Kitchen still has its split; garden has its own layout.</li>
+<li>Press <kbd>SPC TAB &#96;</kbd>. It flips between the last two workspaces, just as <kbd>SPC &#96;</kbd> does for buffers. <kbd>g t</kbd> and <kbd>g T</kbd> go to the next and previous one.</li>
+<li>In garden, press <kbd>SPC ,</kbd>: only garden's buffers. Now press <kbd>SPC &#60;</kbd>: the buffers of <i>all</i> workspaces. Leave with <kbd>ESC</kbd>.</li>
+<li>Make an empty workspace with <kbd>SPC TAB n</kbd>, and name it with <kbd>SPC TAB r</kbd>: type <code>notes</code>, <kbd>RET</kbd>.</li>
+<li>Delete it with <kbd>SPC TAB d</kbd>.</li>
+</ol>
+
+<p>
+<b>What you should see.</b> You are back in one of the project workspaces, and its windows are untouched.
+</p>
+
+<p>
+<b>Coming back tomorrow.</b> Doom saves your workspaces when you quit. Next time, choose "Reload last session" on the dashboard or press <kbd>SPC q l</kbd>.
+</p>
+
+<p>
+<b>A trap.</b> Deleting a workspace closes the buffers that live only there. Files on disk are safe.
+</p>
+
+<p>
+<b>On your own.</b> Put three of your real projects into three workspaces and move between them with Alt and a number for a day.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#workspaces-and-sessions">Workspaces and sessions</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-9-search-and-change-everywhere" class="outline-2">
+<h2 id="lesson-9-search-and-change-everywhere">Lesson 9. Search, and change everywhere</h2>
+<div class="outline-text-2" id="text-lesson-9-search-and-change-everywhere">
+<p>
+<b>The idea.</b> There are three distances to search: this file, this project, and "where was I a moment ago". The second one replaces a good part of navigation. And whatever you find across the project, you can edit in place, in one buffer.
+</p>
+
+<p>
+<b>Try it.</b> Start in kitchen, in <code>soup.sh</code>.
+</p>
+
+<ol class="org-ol">
+<li><b>This file.</b> Press <kbd>SPC s s</kbd> and type <code>chop</code>. You get a list of matching lines, and the file follows as you move with <kbd>C-j</kbd>. <kbd>RET</kbd> goes there.</li>
+<li><b>This file, the Vim way.</b> Press <kbd>/</kbd>, type <code>chop</code>, <kbd>RET</kbd>. <kbd>n</kbd> goes to the next match, <kbd>N</kbd> to the previous one. <kbd>ESC</kbd> clears the highlighting.</li>
+<li><b>This project.</b> Press <kbd>SPC s p</kbd> and type <code>onion</code>. Three lines in three files. Press <kbd>RET</kbd> on one of them.</li>
+<li><b>Back.</b> Press <kbd>C-o</kbd>. It returns you to where you were before the jump.</li>
+</ol>
+
+<p>
+Now replace the word in the whole project:
+</p>
+
+<ol class="org-ol">
+<li value="5">Press <kbd>SPC s p</kbd> and type <code>onion</code> again.</li>
+<li>Press <kbd>C-c C-e</kbd>. The results move into a panel that you can edit like ordinary text.</li>
+<li>Type <kbd>:</kbd>, then <code>%s/onion/leek/g</code>, then <kbd>RET</kbd>. All three lines change in the panel. Nothing has been written yet.</li>
+<li>Press <kbd>Z Z</kbd> to apply the changes, or <kbd>Z Q</kbd> to throw them away. Apply them.</li>
+</ol>
+
+<p>
+<b>What you should see.</b> The panel closes and a message says that three places were changed. The files are already saved. Open <code>shopping.txt</code>: the first line is <code>leek</code>. We will take this back with Git in lesson 12, so leave it.
+</p>
+
+<p>
+<b>On your own.</b> Put the cursor on <code>chop</code> in <code>soup.sh</code> and press <kbd>SPC &#42;</kbd>. What does it save you from typing? Then press <kbd>SPC '</kbd>, which reopens your last search.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#searching-and-jumping">Searching and jumping</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-10-faster-editing" class="outline-2">
+<h2 id="lesson-10-faster-editing">Lesson 10. Faster editing</h2>
+<div class="outline-text-2" id="text-lesson-10-faster-editing">
+<p>
+<b>The idea.</b> Lesson 2 gave you the grammar: action + target. Doom adds more targets and a few actions. Here are the ones that pay off daily.
+</p>
+
+<p>
+<b>Try it.</b> Open <code>soup.sh</code> in kitchen.
+</p>
+
+<ol class="org-ol">
+<li><b>Comment.</b> Go to the line <code>chop carrot</code> and press <kbd>g c c</kbd>. The line is commented out. Press it again to undo that. <kbd>g c</kbd> is an action like <kbd>d</kbd>, so <kbd>g c i p</kbd> comments a whole paragraph.</li>
+<li><b>Inside quotes.</b> Put the cursor inside <code>"soup is ready"</code> and press <kbd>c i "</kbd>. The text between the quotes is gone and you can type a new one. <kbd>ESC</kbd>, then <kbd>u</kbd>. The same works with <kbd>i (</kbd>, <kbd>i &#91;</kbd> and <kbd>i {</kbd>.</li>
+<li><b>Surround.</b> On the word <code>carrot</code>, press <kbd>y s i w "</kbd>: "add a surround to the inner word: quotes". <kbd>c s " '</kbd> changes the double quotes into single ones, and <kbd>d s '</kbd> removes them.</li>
+<li><b>Jump by sight.</b> At the start of the line <code># Cook the soup.</code>, press <kbd>s</kbd> and type <code>so</code>. The cursor goes to the next "so" on this line; <kbd>;</kbd> goes on to the next one, also further down. For anywhere on the screen, press <kbd>g s SPC</kbd>, type <code>so</code> and wait a moment: labels appear, and pressing a label takes you there.</li>
+<li><b>Move a line.</b> <kbd>d d</kbd> cuts it, <kbd>p</kbd> pastes below, <kbd>P</kbd> above.</li>
+<li><b>Fold.</b> Put the cursor inside <code>chop() {…}</code> and press <kbd>z a</kbd>. The function collapses; the same key opens it. <kbd>z m</kbd> folds everything, <kbd>z r</kbd> opens everything.</li>
+<li><b>Completion.</b> On a new line, type <code>ca</code> and press <kbd class="i" title="Insert state">C-n</kbd><sup>i</sup>: it becomes <code>carrot</code>, a word that already occurs in the file. Press <kbd>ESC</kbd> and remove the line with <kbd>d d</kbd>. In a graphical window Doom also shows a list of suggestions while you type; <kbd class="i" title="Insert state">C-n</kbd><sup>i</sup> and <kbd class="i" title="Insert state">C-p</kbd><sup>i</sup> move in it and <kbd class="i" title="Insert state">RET</kbd><sup>i</sup> accepts the selected entry.</li>
+<li><b>History.</b> You made a mess on purpose. Press <kbd>SPC s u</kbd>: a small tree of all changes opens. <kbd>h</kbd> walks back and <kbd>l</kbd> forward, and the file changes along. <kbd>RET</kbd> keeps the state you chose.</li>
+</ol>
+
+<p>
+<b>On your own.</b> In <code>README.md</code>, turn <code>one onion</code> (or <code>one leek</code>) into <code>"one onion"</code> with quotes around both words. Hint: select first with <kbd>v</kbd>, then press <kbd>S</kbd> and the character.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#editing-text">Editing text</a>, <a href="doom-emacs-reference.html#completion-and-snippets">Completion and snippets</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-11-managing-files" class="outline-2">
+<h2 id="lesson-11-managing-files">Lesson 11. Managing files</h2>
+<div class="outline-text-2" id="text-lesson-11-managing-files">
+<p>
+<b>The idea.</b> To rename, move, copy or delete files you do not leave Emacs. For the file you are in, there are direct keys. For several files there is <i>Dired</i>: a folder shown as a buffer, where you mark files and then act on the marked ones. You can even edit the names as text.
+</p>
+
+<p>
+<b>Try it.</b>
+</p>
+
+<ol class="org-ol">
+<li>In <code>shopping.txt</code>, press <kbd>SPC f C</kbd>. Doom asks where to copy the file. Type the name <code>shopping-old.txt</code> and press <kbd>RET</kbd>. The copy is made and opened.</li>
+<li>Press <kbd>SPC o -</kbd>. The kitchen folder opens in Dired, with the cursor on the file you came from. <kbd>j</kbd> and <kbd>k</kbd> move, <kbd>RET</kbd> opens, <kbd>-</kbd> goes to the parent folder.</li>
+<li>Put the cursor on <code>shopping-old.txt</code> and press <kbd>R</kbd>, type a new name such as <code>list.txt</code>, <kbd>RET</kbd>. <kbd>C</kbd> copies in the same way.</li>
+<li>Press <kbd>i</kbd>. The listing becomes editable. Change <code>list.txt</code> to <code>old.txt</code> just as you would change a word: <kbd>c w</kbd>. Press <kbd>ESC</kbd> once to finish typing, then <kbd>Z Z</kbd> to rename for real.</li>
+<li>Press <kbd>d</kbd> on <code>old.txt</code>: it is flagged for deletion. <kbd>x</kbd> carries it out after asking. (<kbd>u</kbd> removes a flag.)</li>
+<li>Leave with <kbd>q</kbd>.</li>
+</ol>
+
+<p>
+<b>What you should see.</b> The folder is as it was at the start of the lesson.
+</p>
+
+<p>
+<b>For the file you are in:</b> <kbd>SPC f R</kbd> renames or moves it, <kbd>SPC f D</kbd> deletes it, <kbd>SPC f y</kbd> copies its path.
+</p>
+
+<p>
+<b>On your own.</b> Mark two files with <kbd>m</kbd> and look at what <kbd>C</kbd> offers to do with them. Cancel with <kbd>ESC</kbd>, and unmark all with <kbd>U</kbd>.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#dired-the-file-manager">Dired, the file manager</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-12-git-without-a-terminal" class="outline-2">
+<h2 id="lesson-12-git-without-a-terminal">Lesson 12. Git without a terminal</h2>
+<div class="outline-text-2" id="text-lesson-12-git-without-a-terminal">
+<p>
+<b>The idea.</b> <i>Magit</i> shows the state of your repository as a buffer. You point at a change and press a letter to say what to do with it. Its commands are Git's own, so nothing you learn here is specific to Emacs.
+</p>
+
+<p>
+<b>Try it.</b> You changed <code>onion</code> to <code>leek</code> in three files in lesson 9.
+</p>
+
+<ol class="org-ol">
+<li>In any kitchen file, press <kbd>SPC g g</kbd>. The status opens, with your files under "Unstaged changes".</li>
+<li>Put the cursor on <code>shopping.txt</code> and press <kbd>TAB</kbd>. The changes unfold: removed lines in red, added lines in green.</li>
+<li>Press <kbd>s</kbd>. The file moves to "Staged changes". <kbd>u</kbd> would move it back.</li>
+<li>Press <kbd>c</kbd>. A panel lists the kinds of commit. Press <kbd>c</kbd> again for an ordinary one.</li>
+<li>A buffer for the message opens. Press <kbd>i</kbd> if you are not in Insert mode, type <code>Buy leeks</code>, press <kbd>ESC</kbd>, then <kbd>Z Z</kbd>. The commit is made. (<kbd>Z Q</kbd> would cancel it.)</li>
+<li>Now throw away the other changes: put the cursor on "Unstaged changes", press <kbd>x</kbd> and confirm. Those files are back to the committed version.</li>
+<li>Press <kbd>l l</kbd> to see the log, <kbd>q</kbd> to go back, and <kbd>q</kbd> again to leave Magit.</li>
+</ol>
+
+<p>
+<b>What to take away.</b> You do not need to remember more than <kbd>SPC g g</kbd> and <kbd>?</kbd>. The question mark lists every action Magit has.
+</p>
+
+<p>
+<b>Without opening Magit:</b> <kbd>&#93; d</kbd> and <kbd>&#91; d</kbd> jump between the changed places in a file, <kbd>SPC g r</kbd> reverts the one at the cursor, <kbd>SPC g B</kbd> shows who wrote each line, and <kbd>SPC g t</kbd> lets you step through older versions of the file.
+</p>
+
+<p>
+<b>On your own.</b> In one of your real projects, make your next commit from Magit. To push, press <kbd>p</kbd> and read the panel.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#git">Git</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-13-ask-doom" class="outline-2">
+<h2 id="lesson-13-ask-doom">Lesson 13. Ask Doom</h2>
+<div class="outline-text-2" id="text-lesson-13-ask-doom">
+<p>
+<b>The idea.</b> Emacs can explain itself: every key, command and setting is documented inside the running program, and what it says is true for <i>your</i> version and configuration, which no web page can promise. People who feel at home in Emacs do not know more keys. They ask more often.
+</p>
+
+<p>
+<b>Try it.</b>
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Question</th>
+<th scope="col" class="org-left">Keys</th>
+<th scope="col" class="org-left">Try it with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">What does this key do?</td>
+<td class="org-left"><kbd>SPC h k</kbd></td>
+<td class="org-left"><kbd>g c</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">Which key runs this command?</td>
+<td class="org-left"><kbd>SPC h w</kbd></td>
+<td class="org-left"><code>kill-current-buffer</code></td>
+</tr>
+
+<tr>
+<td class="org-left">What keys do I have right here?</td>
+<td class="org-left"><kbd>SPC h b b</kbd></td>
+<td class="org-left">type <code>window</code></td>
+</tr>
+
+<tr>
+<td class="org-left">What is this command?</td>
+<td class="org-left"><kbd>SPC h f</kbd></td>
+<td class="org-left"><code>projectile-find-file</code></td>
+</tr>
+
+<tr>
+<td class="org-left">What is this setting, and its value?</td>
+<td class="org-left"><kbd>SPC h v</kbd></td>
+<td class="org-left"><code>doom-theme</code></td>
+</tr>
+
+<tr>
+<td class="org-left">What did I just press?</td>
+<td class="org-left"><kbd>SPC h l</kbd></td>
+<td class="org-left">&nbsp;</td>
+</tr>
+
+<tr>
+<td class="org-left">What was that message?</td>
+<td class="org-left"><kbd>SPC h e</kbd></td>
+<td class="org-left">&nbsp;</td>
+</tr>
+</tbody>
+</table>
+
+<ol class="org-ol">
+<li>Press <kbd>SPC h v</kbd> and choose <code>doom-theme</code>. The panel shows the current value and what the setting means. Close it with <kbd>q</kbd>.</li>
+<li>Press <kbd>SPC h t</kbd>. Pick another theme and look at it. This lasts until you restart; the next lesson makes it permanent.</li>
+<li>In a file with code, put the cursor on a function name and press <kbd>K</kbd> for its documentation, or <kbd>g d</kbd> to go to its definition. <kbd>C-o</kbd> brings you back.</li>
+</ol>
+
+<p>
+<b>On your own.</b> Something surprised you in the last lessons. Find out with <kbd>SPC h k</kbd> what that key really does.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#help">Help</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-lesson-14-make-it-yours" class="outline-2">
+<h2 id="lesson-14-make-it-yours">Lesson 14. Make it yours</h2>
+<div class="outline-text-2" id="text-lesson-14-make-it-yours">
+<p>
+<b>The idea.</b> Your configuration is a folder with three files, usually <code>~/.config/doom</code> (older setups: <code>~/.doom.d</code>).
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">File</th>
+<th scope="col" class="org-left">What it is for</th>
+<th scope="col" class="org-left">After you change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><code>init.el</code></td>
+<td class="org-left">which Doom <i>modules</i> are on</td>
+<td class="org-left"><code>doom sync</code>, then restart</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>packages.el</code></td>
+<td class="org-left">extra packages that no module provides</td>
+<td class="org-left"><code>doom sync</code>, then restart</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>config.el</code></td>
+<td class="org-left">your settings and keys</td>
+<td class="org-left">restart, or <kbd>SPC h r r</kbd></td>
+</tr>
+</tbody>
+</table>
+
+<p>
+A <i>module</i> is a ready-made bundle: packages, sensible settings and keys. Before you install a package by hand, look whether a module already does it.
+</p>
+
+<p>
+<b>Try it: a setting and a key.</b>
+</p>
+
+<ol class="org-ol">
+<li>Press <kbd>SPC f p</kbd> and choose <code>config.el</code>.</li>
+<li>Find the line that sets <code>doom-theme</code> and change it to a theme you liked in lesson 13.</li>
+<li>Change <code>display-line-numbers-type</code> from <code>t</code> to <code>'relative</code>. Lines are now numbered by their distance from the cursor, which makes <kbd>5 j</kbd> easy.</li>
+<li><p>
+At the end of the file, add these lines. The first lets you leave Insert mode by typing <kbd class="i" title="Insert state">j k</kbd><sup>i</sup> quickly, one after the other. The second adds a key of your own to the menu.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-emacs-lisp"><code>(setq evil-escape-key-sequence "jk")
+
+(map! :leader
+      :desc "Practice folder" "o k" (cmd! (dired "~/doom-practice")))
+</code></pre>
+</div></li>
+
+<li>Save, and restart with <kbd>SPC q r</kbd>. Press <kbd>SPC o</kbd>: your entry is in the menu. Try <kbd class="i" title="Insert state">j k</kbd><sup>i</sup> too.</li>
+</ol>
+
+<p>
+<b>Try it: a module.</b> Many people miss a file tree on the left. There is a module for it, off by default.
+</p>
+
+<ol class="org-ol">
+<li value="6">Press <kbd>SPC f p</kbd> and choose <code>init.el</code>. Find <code>;;treemacs</code> and delete the two semicolons. Save. (<kbd>K</kbd> on a module's name opens its documentation; <kbd>SPC &#96;</kbd> brings you back.)</li>
+<li>In a terminal, run <code>doom sync</code>. If the shell does not find it, use <code>~/.config/emacs/bin/doom sync</code>.</li>
+<li>Restart Emacs and open the kitchen project. <kbd>SPC o p</kbd> now shows and hides the tree.</li>
+</ol>
+
+<p>
+<b>When something breaks</b>, and one day it will: undo your last change to the configuration and run <code>doom sync</code> again. <code>doom doctor</code> looks for common problems. Keep the folder in Git from the start, so that "my last change" is something you can look up:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-sh"><code>cd ~/.config/doom &amp;&amp; git init &amp;&amp; git add . &amp;&amp; git commit -m "My Doom, day one"
+</code></pre>
+</div>
+
+<p>
+<b>On your own.</b> Read through <code>init.el</code>. It is a menu of everything Doom can do. Switch on one module you will use this week, not ten.
+</p>
+
+<p>
+More: <a href="doom-emacs-reference.html#configuration">Configuration</a>, <a href="doom-emacs-reference.html#troubleshooting">Troubleshooting</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-a-working-day" class="outline-2">
+<h2 id="a-working-day">A working day</h2>
+<div class="outline-text-2" id="text-a-working-day">
+<p>
+This is how the lessons fit together in practice.
+</p>
+
+<ul class="org-ul">
+<li><b>Morning.</b> Start Emacs, choose "Reload last session". Your workspaces are back. <kbd>M-1</kbd> for the first project.</li>
+<li><b>Look around.</b> <kbd>SPC SPC</kbd> for a file, <kbd>SPC s p</kbd> for a word, <kbd>g d</kbd> into a definition, <kbd>C-o</kbd> out again.</li>
+<li><b>Work.</b> <kbd>C-w v</kbd> for two files side by side, <kbd>SPC &#96;</kbd> between the last two, <kbd>SPC x</kbd> for a thought to keep.</li>
+<li><b>A colleague asks about another project.</b> <kbd>SPC p p</kbd>, answer, and <kbd>SPC TAB &#96;</kbd> back to where you were.</li>
+<li><b>Finish a piece.</b> <kbd>SPC g g</kbd>, look at the changes, <kbd>s</kbd>, <kbd>c c</kbd>, <kbd>Z Z</kbd>.</li>
+<li><b>Evening.</b> <kbd>SPC q q</kbd>. Doom offers to save what you forgot and remembers the rest.</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-the-one-page-cheat-sheet" class="outline-2">
+<h2 id="the-one-page-cheat-sheet">The one-page cheat sheet</h2>
+<div class="outline-text-2" id="text-the-one-page-cheat-sheet">
+<table>
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">I want to…</th>
+<th scope="col" class="org-left">Keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">see the menu / find a command</td>
+<td class="org-left"><kbd>SPC</kbd> / <kbd>SPC :</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">get out of anything</td>
+<td class="org-left"><kbd>ESC</kbd>, <kbd>C-g</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">open a file / a recent one / in project</td>
+<td class="org-left"><kbd>SPC f f</kbd> / <kbd>SPC f r</kbd> / <kbd>SPC SPC</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">save / close the buffer</td>
+<td class="org-left"><kbd>SPC f s</kbd> / <kbd>SPC b k</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">switch buffer / to the previous one</td>
+<td class="org-left"><kbd>SPC ,</kbd> / <kbd>SPC &#96;</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">open a project</td>
+<td class="org-left"><kbd>SPC p p</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">split right / down</td>
+<td class="org-left"><kbd>C-w v</kbd> / <kbd>C-w s</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">move between windows</td>
+<td class="org-left"><kbd>C-w h</kbd> <kbd>C-w j</kbd> <kbd>C-w k</kbd> <kbd>C-w l</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">close a window / undo the layout</td>
+<td class="org-left"><kbd>C-w c</kbd> / <kbd>C-w u</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">hide and show the last panel</td>
+<td class="org-left"><kbd>SPC &#126;</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">workspace 1, 2, 3… / the previous one</td>
+<td class="org-left"><kbd>M-1</kbd> <kbd>M-2</kbd> <kbd>M-3</kbd> / <kbd>SPC TAB &#96;</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">search the file / the project</td>
+<td class="org-left"><kbd>SPC s s</kbd> / <kbd>SPC s p</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">go to a definition / come back</td>
+<td class="org-left"><kbd>g d</kbd> / <kbd>C-o</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">undo / redo</td>
+<td class="org-left"><kbd>u</kbd> / <kbd>C-r</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">comment a line</td>
+<td class="org-left"><kbd>g c c</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">manage files</td>
+<td class="org-left"><kbd>SPC o -</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">use Git</td>
+<td class="org-left"><kbd>SPC g g</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">ask what a key does</td>
+<td class="org-left"><kbd>SPC h k</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">edit my configuration</td>
+<td class="org-left"><kbd>SPC f p</kbd></td>
+</tr>
+
+<tr>
+<td class="org-left">come back tomorrow</td>
+<td class="org-left"><kbd>SPC q q</kbd>, then <kbd>SPC q l</kbd></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-what-next" class="outline-2">
+<h2 id="what-next">What next</h2>
+<div class="outline-text-2" id="text-what-next">
+<ul class="org-ul">
+<li><b>Give it two weeks.</b> Pick three keys from the cheat sheet that you do not use yet, and use only those for a couple of days. Then pick three more.</li>
+<li><b>Keep the <a href="doom-emacs-reference.html">reference</a> open in a tab.</b> Look things up when you need them; do not read it from start to end.</li>
+<li><b>Write code?</b> Read <a href="doom-emacs-reference.html#working-with-code">Working with code</a> and switch on the module for your language.</li>
+<li><b>Take notes or plan your work?</b> Learn Org mode, which is where many people find the reason to stay. Doom's keys for it start with <kbd>SPC n</kbd> and <kbd>SPC m</kbd>.</li>
+</ul>
+
+<p>
+<i>This tutorial was written by Claude Opus 5.6 (Anthropic). <a href="doom-emacs-reference.html#about-this-reference">What was checked, and how</a>.</i>
+</p>
+</div>
+</div>
+</div>
+</body>
+</html>

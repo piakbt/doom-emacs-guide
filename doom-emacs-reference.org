@@ -1,0 +1,1896 @@
+#+title: Doom Emacs Reference
+#+subtitle: Buffers, windows, panels, workspaces and everything around them
+#+language: en
+#+options: toc:2 num:nil ^:nil author:nil date:nil
+#+macro: kbd @@html:<kbd>$1</kbd>@@
+#+macro: ikbd @@html:<kbd class="i" title="Insert state">$1</kbd><sup>i</sup>@@
+#+macro: vkbd @@html:<kbd class="v" title="Visual state">$1</kbd><sup>v</sup>@@
+
+This is a book to look things up in. Each chapter covers one topic, starts with how the thing works, and then lists the keys. If you are new, begin with the [[tut:learn-doom-emacs][tutorial]] and come here with questions.
+
+Every key that is listed with a command name was compared with a running Doom Emacs by a script (see [[ref:about-this-reference][About this reference]]). It describes the *default configuration with Vim keys* (~:editor evil~). Where something needs a module that is off by default, the text says so.
+
+* Finding your way
+
+** How keys are written
+
+A space separates keys pressed in sequence, a dash joins keys held together. ~C-~ is Control, ~M-~ is Alt (Option on a Mac), ~S-~ is Shift, ~s-~ is Super (Command on a Mac). A capital letter means Shift. {{{kbd(SPC)}}}, {{{kbd(RET)}}}, {{{kbd(TAB)}}}, {{{kbd(ESC)}}} and {{{kbd(DEL)}}} are the space bar, Enter, Tab, Escape and Backspace.
+
+Keys are meant for Normal state. A small ~i~ after a key, as in {{{ikbd(C-n)}}}, means that you press it in Insert state, and a small ~v~, as in {{{vkbd(S)}}}, with a selection. The tables give the name of the command as well, because the name is what you need for {{{kbd(SPC :)}}}, for the help system and for your own key bindings.
+
+** The levels of Doom
+
+| Level     | What it is                                                  | Chapter |
+|-----------+-------------------------------------------------------------+---------|
+| Frame     | what your operating system calls a window                   | [[ref:frames][Frames]] |
+| Workspace | a set of windows plus a list of buffers; one per project    | [[ref:workspaces-and-sessions][Workspaces and sessions]] |
+| Window    | a pane that shows one buffer                                | [[ref:windows][Windows]] |
+| Popup     | a temporary window at the edge, outside of your layout      | [[ref:panels-and-popups][Panels and popups]] |
+| Buffer    | text in memory: a file, a help page, a terminal, a Git status | [[ref:buffers][Buffers]] |
+| File      | what is on disk                                             | [[ref:files][Files]] |
+
+A buffer can be shown in several windows, or in none. Closing a window never closes its buffer. Closing a buffer never deletes its file.
+
+** The leader key
+
+{{{kbd(SPC)}}} opens the main menu. It works in Normal, Visual and Motion states. In Insert and Emacs state, where the space bar types a space, use {{{ikbd(M-SPC)}}}.
+
+| Menu | Holds                    | Menu | Holds                    |
+|------+--------------------------+------+--------------------------|
+| {{{kbd(SPC b)}}} | buffers      | {{{kbd(SPC o)}}}   | open: tools and panels |
+| {{{kbd(SPC c)}}} | code         | {{{kbd(SPC p)}}}   | projects               |
+| {{{kbd(SPC f)}}} | files        | {{{kbd(SPC q)}}}   | quit and sessions      |
+| {{{kbd(SPC g)}}} | Git          | {{{kbd(SPC s)}}}   | search                 |
+| {{{kbd(SPC h)}}} | help         | {{{kbd(SPC t)}}}   | toggles                |
+| {{{kbd(SPC i)}}} | insert       | {{{kbd(SPC w)}}}   | windows                |
+| {{{kbd(SPC n)}}} | notes, Org   | {{{kbd(SPC TAB)}}} | workspaces             |
+
+The complete menu is in the [[ref:appendix-the-complete-leader-menu][appendix]].
+
+Some keys sit directly on the first level because they are used all the time:
+
+| Keys                | What it does                              | Command |
+|---------------------+-------------------------------------------+---------|
+| {{{kbd(SPC SPC)}}}  | Find a file in the project                | ~projectile-find-file~ |
+| {{{kbd(SPC .)}}}    | Find a file, starting in the current folder | ~find-file~ |
+| {{{kbd(SPC \,)}}}   | Switch to a buffer of this workspace      | ~persp-switch-to-buffer~ |
+| {{{kbd(SPC <)}}}    | Switch to any buffer                      | ~switch-to-buffer~ |
+| {{{kbd(SPC `)}}}    | Back to the previous buffer               | ~evil-switch-to-windows-last-buffer~ |
+| {{{kbd(SPC /)}}}    | Search the project                        | ~+default/search-project~ |
+| {{{kbd(SPC *)}}}    | Search the project for the symbol here    | ~+default/search-project-for-symbol-at-point~ |
+| {{{kbd(SPC ')}}}    | Reopen the last search or list            | ~vertico-repeat~ |
+| {{{kbd(SPC :)}}}    | Run any command by name                   | ~execute-extended-command~ |
+| {{{kbd(SPC ;)}}}    | Evaluate an Emacs Lisp expression         | ~pp-eval-expression~ |
+| {{{kbd(SPC x)}}}    | Show or hide the scratch buffer           | ~doom/toggle-scratch-buffer~ |
+| {{{kbd(SPC X)}}}    | Org capture: write down a note or a task  | ~org-capture~ |
+| {{{kbd(SPC ~)}}}    | Show or hide the last popup               | ~+popup/toggle~ |
+| {{{kbd(SPC RET)}}}  | Jump to a bookmark                        | ~bookmark-jump~ |
+| {{{kbd(SPC a)}}}    | Actions for the thing at the cursor       | ~embark-act~ |
+| {{{kbd(SPC u)}}}    | Prefix argument for the next command      | ~universal-argument~ |
+
+** The local leader
+
+{{{kbd(SPC m)}}} opens a menu that belongs to the current /major mode/, the kind of file you are in. In Org files it is long, in a shell script it is short, and in some buffers it is empty. Look there first when you want something specific to a language. In Insert state the key is {{{ikbd(M-SPC m)}}}.
+
+** The menu panel
+
+The panel that appears after a pause belongs to a package called which-key. While it is open:
+
+- {{{kbd(C-h)}}} lets you page through a long menu: ~j~ shows the next page, ~k~ the previous one, and ~u~ takes back the last key.
+- {{{kbd(ESC)}}} cancels.
+
+The panel lists what is possible /after/ the keys you have pressed, so it also works after {{{kbd(g)}}}, {{{kbd(z)}}}, {{{kbd(])}}}, {{{kbd([)}}} and {{{kbd(C-w)}}}.
+
+** Prefix arguments
+
+Many commands do something slightly different when you press {{{kbd(SPC u)}}} first. Help for a command usually says what. For example, {{{kbd(SPC u SPC TAB d)}}} asks which workspace to delete instead of deleting the current one. In plain Emacs this key is ~C-u~; in Doom {{{kbd(C-u)}}} scrolls up.
+
+Vim-style counts work for movements and edits: {{{kbd(5 j)}}} goes five lines down, {{{kbd(3 d d)}}} cuts three lines.
+
+** Getting out
+
+| Situation                               | Keys              |
+|-----------------------------------------+-------------------|
+| Any mode, back to Normal                | {{{kbd(ESC)}}}    |
+| Close popups, clear search highlighting | {{{kbd(ESC)}}} in Normal state |
+| Cancel a prompt or a running command    | {{{kbd(ESC)}}} or {{{kbd(C-g)}}} |
+| Leave a help page, Dired, Magit         | {{{kbd(q)}}}      |
+| Finish an editing buffer (commit message, renaming, note) | {{{kbd(Z Z)}}} to accept, {{{kbd(Z Q)}}} to cancel |
+| The cursor changed colour and letters behave strangely | You are in Emacs state; press {{{kbd(C-z)}}} |
+
+* Files
+
+** Opening
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC f f)}}}, {{{kbd(SPC .)}}} | Open a file by path              | ~find-file~ |
+| {{{kbd(SPC SPC)}}}, {{{kbd(SPC p f)}}} | Open a file of this project    | ~projectile-find-file~ |
+| {{{kbd(SPC f r)}}}    | Open a recent file                              | ~recentf-open-files~ |
+| {{{kbd(SPC f F)}}}    | Search for a file below the current folder      | ~+default/find-file-under-here~ |
+| {{{kbd(SPC p F)}}}    | Open a file of another project                  | ~doom/find-file-in-other-project~ |
+| {{{kbd(SPC f d)}}}    | Open a folder in Dired                          | ~+default/dired~ |
+| {{{kbd(SPC f l)}}}    | Find a file anywhere on the computer, by its name | ~locate~ |
+| {{{kbd(SPC f p)}}}    | Open a file of your configuration               | ~doom/find-file-in-private-config~ |
+| {{{kbd(SPC f u)}}}    | Open a file as root                             | ~doom/sudo-find-file~ |
+| {{{kbd(g f)}}}        | Open the file whose name is under the cursor    | ~+lookup/file~ |
+
+Paths have a few shortcuts. A =~/= typed in the middle of the prompt starts again from your home folder, and a =//= starts again from the root. =/ssh:user@host:/path= opens a file on another machine, and afterwards saving, searching and Git work there too.
+
+A name that does not exist creates a new buffer. The file appears on disk when you save. If the folder does not exist either, Doom offers to create it.
+
+** Saving
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC f s)}}}, {{{kbd(SPC b s)}}} | Save                           | ~basic-save-buffer~ |
+| {{{kbd(SPC f S)}}}    | Save under another name                         | ~write-file~ |
+| {{{kbd(SPC b S)}}}    | Save all buffers                                | ~evil-write-all~ |
+| {{{kbd(SPC p s)}}}    | Save all buffers of the project                 | ~projectile-save-project-buffers~ |
+| {{{kbd(SPC b u)}}}    | Save this buffer as root                        | ~doom/sudo-save-buffer~ |
+| {{{kbd(SPC b r)}}}    | Throw away unsaved changes, read the file again | ~revert-buffer~ |
+
+~:w~, ~:wq~ and ~:e!~ work as in Vim. Two things happen by themselves on saving: trailing spaces are removed from the lines you touched, and a missing newline at the end of the file is added.
+
+Doom writes no =file~= backups next to your files. It does keep a copy of unsaved text in its own cache folder; after a crash, open the file and run ~recover-this-file~.
+
+** The file you are in
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC f R)}}}    | Rename or move it                               | ~doom/move-this-file~ |
+| {{{kbd(SPC f C)}}}    | Copy it                                         | ~doom/copy-this-file~ |
+| {{{kbd(SPC f D)}}}    | Delete it                                       | ~doom/delete-this-file~ |
+| {{{kbd(SPC f y)}}}    | Copy its path to the clipboard                  | ~+default/yank-buffer-path~ |
+| {{{kbd(SPC f Y)}}}    | Copy its path relative to the project           | ~+default/yank-buffer-path-relative-to-project~ |
+| {{{kbd(SPC f U)}}}    | Reopen it as root                               | ~doom/sudo-this-file~ |
+| {{{kbd(SPC p o)}}}    | Go to its sibling, such as a header or a test   | ~find-sibling-file~ |
+| {{{kbd(] f)}}}        | Next file in the same folder                    | ~+evil/next-file~ |
+| {{{kbd([ f)}}}        | Previous file in the same folder                | ~+evil/previous-file~ |
+| {{{kbd(SPC o -)}}}    | Show it in Dired                                | ~dired-jump~ |
+
+To work with several files at once, see [[ref:dired-the-file-manager][Dired]].
+
+* Buffers
+
+** How buffers behave in Doom
+
+- {{{kbd(SPC \,)}}} shows the buffers of the current workspace only. {{{kbd(SPC <)}}} shows all of them. When you choose a buffer from another workspace, it joins the current one as well.
+- Buffers whose names are wrapped in asterisks, such as =*Messages*=, do not belong to a file. Doom calls the others /real/ buffers, and commands like {{{kbd(SPC b O)}}} care about real ones.
+- When the last real buffer of a workspace is closed, the dashboard appears.
+- Two files with the same name are told apart by a suffix, such as =README.md<2>=.
+
+** Switching
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC \,)}}}, {{{kbd(SPC b b)}}} | Choose a buffer of this workspace | ~persp-switch-to-buffer~ |
+| {{{kbd(SPC <)}}}, {{{kbd(SPC b B)}}}  | Choose from all buffers         | ~switch-to-buffer~ |
+| {{{kbd(SPC `)}}}, {{{kbd(SPC b l)}}}  | Back to the previous buffer     | ~evil-switch-to-windows-last-buffer~ |
+| {{{kbd(] b)}}}, {{{kbd(SPC b ])}}}, {{{kbd(SPC b n)}}} | Next buffer    | ~next-buffer~ |
+| {{{kbd([ b)}}}, {{{kbd(SPC b [)}}}, {{{kbd(SPC b p)}}} | Previous buffer | ~previous-buffer~ |
+| {{{kbd(SPC p b)}}}    | Choose a buffer of this project                 | ~projectile-switch-to-buffer~ |
+| {{{kbd(SPC b i)}}}    | Open the list of buffers as a buffer            | ~ibuffer~ |
+
+** Closing
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC b k)}}}, {{{kbd(SPC b d)}}}, {{{kbd(z x)}}} | Close the buffer, keep the window | ~kill-current-buffer~ |
+| {{{kbd(Z X)}}}        | Save and close it                               | ~doom/save-and-kill-buffer~ |
+| {{{kbd(SPC b O)}}}    | Close all others                                | ~doom/kill-other-buffers~ |
+| {{{kbd(SPC b Z)}}}    | Close all that are not visible                  | ~doom/kill-buried-buffers~ |
+| {{{kbd(SPC b K)}}}    | Close all                                       | ~doom/kill-all-buffers~ |
+| {{{kbd(SPC p k)}}}    | Close all of this project                       | ~projectile-kill-buffers~ |
+| {{{kbd(SPC b z)}}}    | Hide it, without closing                        | ~bury-buffer~ |
+
+There is no need to tidy up all the time. Open buffers cost next to nothing, and workspaces keep the lists short. In Emacs /kill/ simply means close.
+
+** Creating and copying
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC b N)}}}    | New empty buffer                                | ~evil-buffer-new~ |
+| {{{kbd(SPC x)}}}      | Scratch buffer as a popup                       | ~doom/toggle-scratch-buffer~ |
+| {{{kbd(SPC b X)}}}    | Scratch buffer in this window                   | ~doom/switch-to-scratch-buffer~ |
+| {{{kbd(SPC p x)}}}    | Scratch buffer that belongs to the project      | ~doom/toggle-project-scratch-buffer~ |
+| {{{kbd(SPC b c)}}}    | Second view of the same text, with its own folding | ~clone-indirect-buffer~ |
+| {{{kbd(SPC b R)}}}    | Rename the buffer (not the file)                | ~rename-buffer~ |
+| {{{kbd(SPC b y)}}}    | Copy the whole text to the clipboard            | ~+default/yank-buffer-contents~ |
+
+The text of the scratch buffer is kept between sessions.
+
+** Showing only a part
+
+/Narrowing/ hides everything except the part you are working on. Commands such as search and replace then stay inside it.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC b -)}}}    | Narrow to the selection or function; again to widen | ~doom/toggle-narrow-buffer~ |
+| {{{kbd(z n)}}}        | Narrow to a target, for example {{{kbd(z n i p)}}} for a paragraph | ~+evil:narrow-buffer~ |
+| {{{kbd(z N)}}}        | Show everything again                           | ~doom/widen-indirectly-narrowed-buffer~ |
+
+If half of a file seems to be missing, it is probably narrowed. Press {{{kbd(SPC b -)}}}.
+
+** The buffer list
+:PROPERTIES:
+:KEYS: ibuffer
+:END:
+
+{{{kbd(SPC b i)}}} opens Ibuffer, where you mark many buffers and act on them. With the ~:emacs ibuffer~ module the list is grouped by project, and {{{kbd(SPC b I)}}} shows the current workspace only.
+
+| Keys                  | What it does                    | Command |
+|-----------------------+---------------------------------+---------|
+| {{{kbd(m)}}}, {{{kbd(u)}}} | Mark, unmark               | |
+| {{{kbd(d)}}}          | Flag for closing                | ~ibuffer-mark-for-delete~ |
+| {{{kbd(x)}}}          | Close the flagged ones          | ~ibuffer-do-kill-on-deletion-marks~ |
+| {{{kbd(RET)}}}        | Go to the buffer                | ~ibuffer-visit-buffer~ |
+| {{{kbd(q)}}}          | Leave                           | ~quit-window~ |
+
+* Windows
+
+** How windows behave in Doom
+
+- All window keys are available under two prefixes: {{{kbd(C-w)}}} and {{{kbd(SPC w)}}}. The tables show {{{kbd(C-w)}}}. In the minibuffer and in Insert state {{{ikbd(C-w)}}} deletes a word instead.
+- A new split shows the same buffer. {{{kbd(C-w s)}}} and {{{kbd(C-w v)}}} leave you in the original window, their capital forms take you to the new one.
+- Every change of layout can be undone with {{{kbd(C-w u)}}}, so experiment freely.
+- Closing the last window of a workspace with {{{kbd(C-w c)}}} deletes that workspace and closes its buffers.
+
+** Splitting and closing
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(C-w v)}}}      | Split left and right                            | ~evil-window-vsplit~ |
+| {{{kbd(C-w s)}}}      | Split top and bottom                            | ~evil-window-split~ |
+| {{{kbd(C-w V)}}}      | Split left and right, and go there              | ~+evil/window-vsplit-and-follow~ |
+| {{{kbd(C-w S)}}}      | Split top and bottom, and go there              | ~+evil/window-split-and-follow~ |
+| {{{kbd(C-w n)}}}      | New window with an empty buffer                 | ~evil-window-new~ |
+| {{{kbd(C-w f)}}}      | Open the file under the cursor in another window | ~ffap-other-window~ |
+| {{{kbd(C-w c)}}}, {{{kbd(C-w d)}}} | Close this window                  | ~evil-window-delete~ |
+| {{{kbd(C-w C-o)}}}    | Close all other windows                         | ~delete-other-windows~ |
+| {{{kbd(C-w q)}}}      | Like ~:q~ in Vim: close, and quit Emacs if it is the last one | ~evil-quit~ |
+
+** Moving between windows
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(C-w h)}}}      | Go left                                         | ~evil-window-left~ |
+| {{{kbd(C-w j)}}}      | Go down                                         | ~evil-window-down~ |
+| {{{kbd(C-w k)}}}      | Go up                                           | ~evil-window-up~ |
+| {{{kbd(C-w l)}}}      | Go right                                        | ~evil-window-right~ |
+| {{{kbd(C-w w)}}}      | Next window                                     | ~evil-window-next~ |
+| {{{kbd(C-w W)}}}      | Previous window                                 | ~evil-window-prev~ |
+| {{{kbd(C-w p)}}}      | Back to the last window                         | ~evil-window-mru~ |
+| {{{kbd(C-w t)}}}, {{{kbd(C-w b)}}} | Top left, bottom right             | |
+
+These also reach popups: {{{kbd(C-w j)}}} goes down into a panel at the bottom.
+
+** Rearranging
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(C-w H)}}}      | Swap with the window on the left                | ~+evil/window-move-left~ |
+| {{{kbd(C-w J)}}}      | Swap with the window below                      | ~+evil/window-move-down~ |
+| {{{kbd(C-w K)}}}      | Swap with the window above                      | ~+evil/window-move-up~ |
+| {{{kbd(C-w L)}}}      | Swap with the window on the right               | ~+evil/window-move-right~ |
+| {{{kbd(C-w r)}}}, {{{kbd(C-w R)}}} | Rotate all windows forwards, backwards | |
+| {{{kbd(C-w x)}}}      | Exchange with the next window                   | ~evil-window-exchange~ |
+| {{{kbd(C-w T)}}}      | Move the window out into its own frame          | ~tear-off-window~ |
+| {{{kbd(C-w u)}}}      | Undo the last change of layout                  | ~winner-undo~ |
+| {{{kbd(C-w C-r)}}}    | Redo it                                         | ~winner-redo~ |
+
+** Sizes
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(C-w =)}}}      | Make all equal                                  | ~balance-windows~ |
+| {{{kbd(C-w m m)}}}    | Only this window; {{{kbd(C-w u)}}} restores     | ~doom/window-maximize-buffer~ |
+| {{{kbd(C-w m v)}}}    | Full height                                     | ~doom/window-maximize-vertically~ |
+| {{{kbd(C-w m s)}}}    | Full width                                      | ~doom/window-maximize-horizontally~ |
+| {{{kbd(C-w o)}}}      | As large as possible, others stay visible       | ~doom/window-enlargen~ |
+| {{{kbd(C-w >)}}}      | Wider                                           | ~evil-window-increase-width~ |
+| {{{kbd(C-w <)}}}      | Narrower                                        | ~evil-window-decrease-width~ |
+| {{{kbd(C-w +)}}}      | Taller                                          | ~evil-window-increase-height~ |
+| {{{kbd(C-w -)}}}      | Shorter                                         | ~evil-window-decrease-height~ |
+
+Counts help here: {{{kbd(10 C-w >)}}} makes the window ten columns wider. {{{kbd(C-w o)}}} is a common surprise for Vim users: in Vim it closes the others, which in Doom is {{{kbd(C-w C-o)}}}.
+
+** Picking a window by letter
+
+With many windows, enable the ~:ui window-select~ module. {{{kbd(C-w C-w)}}} then shows a letter in each window, and pressing the letter takes you there. With only two windows it just switches.
+
+** Frames
+
+A frame is a separate window of your operating system, useful with two monitors. A new frame gets a new workspace.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC o f)}}}    | New frame                                       | ~make-frame~ |
+| {{{kbd(SPC o F)}}}    | Choose a frame by name                          | ~select-frame-by-name~ |
+| {{{kbd(] F)}}}        | Next frame                                      | ~+evil/next-frame~ |
+| {{{kbd([ F)}}}        | Previous frame                                  | ~+evil/previous-frame~ |
+| {{{kbd(SPC q f)}}}    | Close this frame                                | ~delete-frame~ |
+| {{{kbd(SPC t F)}}}    | Full screen                                     | ~toggle-frame-fullscreen~ |
+
+* Panels and popups
+
+** What a popup is
+
+Temporary buffers would ruin your layout if they opened in ordinary windows. Doom shows them in /popups/ instead: windows attached to an edge of the frame. They are left out when you split, balance or cycle through windows, and closing one brings back the exact layout you had.
+
+What becomes a popup is decided by the name of the buffer. By default these do:
+
+| Panel                              | Opened by             | Side and size  | Gets the cursor | Closes with {{{kbd(ESC)}}} |
+|------------------------------------+-----------------------+----------------+-----------------+-------|
+| Help                               | {{{kbd(SPC h f)}}} and others | bottom, 42% | yes        | yes |
+| Scratch                            | {{{kbd(SPC x)}}}      | bottom, 35%    | yes             | no  |
+| Messages                           | {{{kbd(SPC h e)}}}    | bottom, 30%    | no              | yes |
+| Compilation output                 | {{{kbd(SPC c c)}}}    | bottom, 30%    | no              | yes |
+| Terminal (optional module)         | {{{kbd(SPC o t)}}}    | bottom, 35%    | yes             | no  |
+| Manual pages                       | ~man~                 | bottom, 45%    | yes             | yes |
+| Info manuals                       | {{{kbd(SPC h i)}}}    | bottom, 45%    | yes             | yes |
+| Settings from ~M-x customize~      | ~customize~           | right, 50%     | yes             | no  |
+| Warnings                           | by themselves         | bottom, 25%    | no              | yes |
+
+** Working with popups
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC ~)}}}, {{{kbd(C-`)}}} | Hide the popups, or bring the last ones back | ~+popup/toggle~ |
+| {{{kbd(C-~)}}}        | Turn the popup into an ordinary window          | ~+popup/raise~ |
+| {{{kbd(C-x p)}}}      | Go to the next popup                            | ~+popup/other~ |
+| {{{kbd(C-w j)}}}, {{{kbd(C-w k)}}} | Go into a bottom panel, and back   | |
+| {{{kbd(q)}}}          | Close a help-like popup from inside             | |
+| {{{kbd(ESC)}}}        | Close popups that allow it, from inside or outside. If it had something else to do first, such as leaving Insert state or clearing a search, press it again | |
+
+Terminals cannot send {{{kbd(C-`)}}} and {{{kbd(C-~)}}}. Use {{{kbd(SPC ~)}}}, and {{{kbd(SPC :)}}} with ~popup raise~.
+
+More commands without keys: ~+popup/buffer~ shows the current buffer as a popup, ~+popup/close-all~ closes all of them, and ~+popup/diagnose~ tells you which rule applies to the current buffer.
+
+** Writing your own rules
+
+Put rules into =config.el=. The first argument is a regular expression for the name of the buffer; buffers are listed with their names in {{{kbd(SPC <)}}}.
+
+#+begin_src emacs-lisp
+;; Help on the right, 80 columns wide
+(set-popup-rule! "^\\*\\([Hh]elp\\|Apropos\\)" :side 'right :size 80 :select t)
+
+;; Compilation output: taller, and never closed by ESC
+(set-popup-rule! "^\\*compilation" :size 0.4 :quit nil)
+
+;; Leave this one alone: it opens in an ordinary window
+(set-popup-rule! "^\\*info\\*$" :ignore t)
+#+end_src
+
+| Property     | Values                                 | Meaning                                |
+|--------------+----------------------------------------+----------------------------------------|
+| ~:side~      | ~'bottom~, ~'top~, ~'left~, ~'right~   | which edge                             |
+| ~:size~      | ~0.3~ or ~20~                          | share of the frame, or lines / columns |
+| ~:select~    | ~t~ or ~nil~                           | whether the cursor goes there          |
+| ~:quit~      | ~t~, ~nil~, ~'current~, ~'other~       | whether {{{kbd(ESC)}}} closes it: always, never, only from inside, only from outside |
+| ~:ttl~       | seconds, ~0~, ~nil~                    | when the closed buffer is deleted: after a while, at once, never |
+| ~:slot~, ~:vslot~ | numbers                           | position side by side, and stacking order |
+| ~:modeline~  | ~t~ or ~nil~                           | show the status line                   |
+| ~:ignore~    | ~t~                                    | do not treat it as a popup             |
+
+The full description is one key away: {{{kbd(SPC h f)}}}, ~set-popup-rule!~.
+
+** The file tree
+
+A permanent file tree needs a module; none is on by default. Choose one of these in =init.el=:
+
+| Module          | What it is                                                                 |
+|-----------------+----------------------------------------------------------------------------|
+| ~:ui treemacs~  | The richest one: projects, Git colours, mouse support                       |
+| ~:ui neotree~   | A simple tree                                                              |
+| ~(dired +dirvish)~ | Dired in a side panel: the same keys as the file manager you already know |
+
+With any of them, {{{kbd(SPC o p)}}} shows and hides the tree, and {{{kbd(SPC o P)}}} finds the current file in it.
+
+*** Keys in Treemacs
+:PROPERTIES:
+:KEYS: treemacs
+:NEEDS: :ui treemacs
+:END:
+
+| Keys                  | What it does                       | Command |
+|-----------------------+------------------------------------+---------|
+| {{{kbd(TAB)}}}        | Open or close a folder             | ~treemacs-TAB-action~ |
+| {{{kbd(RET)}}}, {{{kbd(l)}}} | Open the file or folder     | ~treemacs-RET-action~ |
+| {{{kbd(h)}}}          | Close the folder                   | ~treemacs-COLLAPSE-action~ |
+| {{{kbd(o v)}}}, {{{kbd(o s)}}} | Open in a split to the right, below | |
+| {{{kbd(c f)}}}        | New file                           | ~treemacs-create-file~ |
+| {{{kbd(c d)}}}        | New folder                         | ~treemacs-create-dir~ |
+| {{{kbd(R)}}}          | Rename                             | ~treemacs-rename-file~ |
+| {{{kbd(d)}}}          | Delete                             | ~treemacs-delete-file~ |
+| {{{kbd(m)}}}          | Move                               | ~treemacs-move-file~ |
+| {{{kbd(y a)}}}        | Copy the path                      | ~treemacs-copy-absolute-path-at-point~ |
+| {{{kbd(t h)}}}        | Show hidden files                  | ~treemacs-toggle-show-dotfiles~ |
+| {{{kbd(g r)}}}        | Refresh                            | ~treemacs-refresh~ |
+| {{{kbd(?)}}}          | All keys                           | ~treemacs-common-helpful-hydra~ |
+| {{{kbd(q)}}}          | Hide the tree                      | ~treemacs-quit~ |
+
+** Other panels
+
+| Panel                       | Needs                          | Keys |
+|-----------------------------+--------------------------------+------|
+| Terminal                    | ~:term vterm~ or another one   | {{{kbd(SPC o t)}}}, see [[ref:terminals][Terminals]] |
+| Tabs along the top          | ~:ui tabs~                     | {{{kbd(g t)}}} and {{{kbd(g T)}}} then switch tabs instead of workspaces |
+| Miniature of the file       | ~:ui minimap~                  | {{{kbd(SPC t m)}}} |
+| Outline of the file as a list | nothing                      | {{{kbd(SPC s i)}}} |
+| Errors as a list            | nothing                        | {{{kbd(SPC c x)}}} |
+
+* Workspaces and sessions
+
+** How workspaces behave
+
+A workspace remembers two things: a layout of windows and a list of buffers. The technical name you will meet in commands and documentation is /perspective/ or ~persp~.
+
+- Opening a project with {{{kbd(SPC p p)}}} creates a workspace with the project's name, or goes to it if there is one. If the current workspace is still empty, Doom uses it instead of making a new one.
+- Opening a file with {{{kbd(SPC f f)}}} never changes the workspace, even if the file belongs to another project.
+- A buffer can belong to several workspaces. It gets into a workspace by being shown there.
+- Deleting a workspace closes the buffers that belong to no other.
+- ~main~ always exists at the start. You can rename it.
+
+** Keys
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC TAB TAB)}}} | Show the list                                  | ~+workspace/display~ |
+| {{{kbd(SPC TAB .)}}}  | Choose from the list                            | ~+workspace/switch-to~ |
+| {{{kbd(M-1)}}}, {{{kbd(SPC TAB 1)}}} | Go to the first; likewise 2 to 9 | ~+workspace/switch-to-0~ |
+| {{{kbd(M-0)}}}, {{{kbd(SPC TAB 0)}}} | Go to the last one               | ~+workspace/switch-to-final~ |
+| {{{kbd(SPC TAB `)}}}  | Back to the previous one                        | ~+workspace/other~ |
+| {{{kbd(g t)}}}        | Next                                            | ~+workspace:switch-next~ |
+| {{{kbd(g T)}}}        | Previous                                        | ~+workspace:switch-previous~ |
+| {{{kbd(] w)}}}, {{{kbd(SPC TAB ])}}} | Next                             | ~+workspace/switch-right~ |
+| {{{kbd([ w)}}}, {{{kbd(SPC TAB [)}}} | Previous                         | ~+workspace/switch-left~ |
+| {{{kbd(SPC TAB n)}}}, {{{kbd(C-t)}}} | New                              | ~+workspace/new~ |
+| {{{kbd(SPC TAB N)}}}  | New, with a name                                | ~+workspace/new-named~ |
+| {{{kbd(SPC TAB r)}}}  | Rename                                          | ~+workspace/rename~ |
+| {{{kbd(SPC TAB d)}}}  | Delete the current one                          | ~+workspace/kill~ |
+| {{{kbd(SPC TAB s)}}}  | Save this workspace under its name              | ~+workspace/save~ |
+| {{{kbd(SPC TAB l)}}}  | Load a saved workspace into this session        | ~+workspace/load~ |
+| {{{kbd(SPC TAB D)}}}  | Delete a saved workspace                        | ~+workspace/delete~ |
+| {{{kbd(SPC TAB x)}}}  | Close everything and start clean. It does not ask first | ~+workspace/kill-session~ |
+
+To change the order, use ~+workspace/swap-left~ and ~+workspace/swap-right~, which have no keys.
+
+** Sessions
+
+A /session/ is all workspaces together. Doom saves it when you quit, so there is nothing to remember.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC q l)}}}    | Restore the last session, replacing the current one | ~doom/quickload-session~ |
+| {{{kbd(SPC q s)}}}    | Save the session now                            | ~doom/quicksave-session~ |
+| {{{kbd(SPC q S)}}}    | Save it to a file of your choice                | ~doom/save-session~ |
+| {{{kbd(SPC q L)}}}    | Load it from a file                             | ~doom/load-session~ |
+
+"Reload last session" on the dashboard does the same as {{{kbd(SPC q l)}}}. A session holds files, folders and layout. Terminals, help pages and Magit buffers are not restored.
+
+** Settings
+
+#+begin_src emacs-lisp
+;; Never create a workspace when switching projects
+(setq +workspaces-on-switch-project-behavior nil)
+
+;; Always create one, even if the current one is empty
+(setq +workspaces-on-switch-project-behavior t)
+
+;; Do not save the session on exit
+(after! persp-mode
+  (setq persp-auto-save-opt 0))
+#+end_src
+
+* Choosing from lists
+
+** The prompt
+
+Every list in Doom looks and works the same, because one package, Vertico, draws them all. Type words in any order; candidates that contain all of them stay.
+
+| You type       | It matches                                       |
+|----------------+--------------------------------------------------|
+| ~foo bar~      | both, in any order                               |
+| ~^foo~         | starting with foo                                |
+| ~foo$~         | ending with foo                                  |
+| ~!foo~         | without foo                                      |
+| ~=foo~         | exactly foo, no regular expression               |
+| ~~foo~         | the letters f, o, o in this order, with gaps     |
+
+** Keys in the prompt
+:PROPERTIES:
+:KEYS: minibuffer
+:END:
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(C-j)}}}, {{{kbd(C-n)}}} | Next candidate                         | ~vertico-next~ |
+| {{{kbd(C-k)}}}, {{{kbd(C-p)}}} | Previous candidate                     | ~vertico-previous~ |
+| {{{kbd(C-M-j)}}}      | Next group                                      | ~vertico-next-group~ |
+| {{{kbd(RET)}}}        | Take the highlighted candidate                  | ~vertico-exit~ |
+| {{{kbd(M-RET)}}}      | Take exactly what you typed                     | ~vertico-exit-input~ |
+| {{{kbd(TAB)}}}        | Copy the candidate into the prompt              | ~vertico-insert~ |
+| {{{kbd(C-SPC)}}}      | Preview the candidate                           | ~+vertico/embark-preview~ |
+| {{{kbd(C-w)}}}        | Delete the word before the cursor               | ~doom/delete-backward-word~ |
+| {{{kbd(C-u)}}}        | Delete everything before the cursor             | ~evil-delete-back-to-indentation~ |
+| {{{kbd(M-p)}}}        | Earlier input                                   | ~previous-history-element~ |
+| {{{kbd(M-n)}}}        | Later input, or a guess from the cursor position | ~next-history-element~ |
+| {{{kbd(C-;)}}}        | Actions for the candidate                       | ~embark-act~ |
+| {{{kbd(C-c C-e)}}}    | Move all results into an editable buffer        | ~+vertico/embark-export-write~ |
+| {{{kbd(C-c C-;)}}}    | Move all results into a buffer                  | ~embark-export~ |
+| {{{kbd(M-A)}}}        | More or less information next to candidates     | ~marginalia-cycle~ |
+
+In prompts for files, {{{kbd(C-l)}}} enters the highlighted folder and {{{kbd(C-h)}}} goes up. {{{kbd(C-x C-d)}}} inserts another folder from a list of recent ones and projects.
+
+{{{kbd(SPC ')}}} reopens the last list with your input still in it.
+
+** Actions on a candidate
+
+Embark is the right mouse button of the keyboard. With a list open, press {{{kbd(C-;)}}}, and then a letter for what to do with the highlighted item, without choosing it. The panel shows what is possible. Useful ones:
+
+| List of     | After {{{kbd(C-;)}}}                                                               |
+|-------------+------------------------------------------------------------------------------|
+| files       | ~d~ delete, ~r~ rename, ~c~ copy, ~o~ open in another window, ~g~ Magit status there, ~u~ open as root |
+| buffers     | ~k~ close, ~o~ open in another window, ~r~ rename                             |
+| commands    | ~h~ help, ~g~ make a global key for it                                        |
+| anything    | ~w~ copy its text, ~i~ insert it into your buffer, ~E~ export the list        |
+
+It also works outside of lists: {{{kbd(SPC a)}}} acts on the word, link, file name or symbol under the cursor. Terminals cannot send {{{kbd(C-;)}}}; there, {{{kbd(SPC a)}}} is the way in for text under the cursor.
+
+* Searching and jumping
+
+** In this file
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC s s)}}}, {{{kbd(SPC s b)}}} | List matching lines, with preview | ~+default/search-buffer~ |
+| {{{kbd(SPC s S)}}}    | The same, starting with the symbol here         | ~+vertico/search-symbol-at-point~ |
+| {{{kbd(/)}}}          | Search forwards                                 | ~evil-ex-search-forward~ |
+| {{{kbd(?)}}}          | Search backwards                                | ~evil-ex-search-backward~ |
+| {{{kbd(n)}}}          | Next match                                      | ~evil-ex-search-next~ |
+| {{{kbd(N)}}}          | Previous match                                  | ~evil-ex-search-previous~ |
+| {{{kbd(*)}}}          | Next occurrence of the word here                | ~evil-ex-search-word-forward~ |
+| {{{kbd(SPC s i)}}}    | Go to a function, heading or variable           | ~imenu~ |
+
+** In many files
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC s p)}}}, {{{kbd(SPC /)}}} | Search the project               | ~+default/search-project~ |
+| {{{kbd(SPC *)}}}      | Search the project for the symbol here          | ~+default/search-project-for-symbol-at-point~ |
+| {{{kbd(SPC s d)}}}    | Search the current folder                       | ~+default/search-cwd~ |
+| {{{kbd(SPC s D)}}}    | Search another folder                           | ~+default/search-other-cwd~ |
+| {{{kbd(SPC s P)}}}    | Search another project                          | ~+default/search-other-project~ |
+| {{{kbd(SPC s B)}}}    | Search all open buffers                         | |
+| {{{kbd(SPC s I)}}}    | Go to a symbol in any open buffer               | ~consult-imenu-multi~ |
+| {{{kbd(SPC s e)}}}    | Search Doom's own source                        | ~+default/search-emacsd~ |
+
+These use ripgrep. They include hidden files and leave out what =.gitignore= lists; {{{kbd(SPC u SPC s p)}}} searches those as well. The prompt starts with a =#=, and what you type after it is searched for:
+
+| In the prompt        | Finds                                                              |
+|----------------------+--------------------------------------------------------------------|
+| =#error=             | "error"                                                            |
+| =#error file=        | lines with both words, in any order                                |
+| =#error#test=        | "error", and then only results that contain "test" in the line or file name |
+| =#error -g *.py=     | "error" in Python files: everything after the first ~-~ goes to ripgrep as options |
+| =#error -g !docs/=   | "error" outside of the ~docs~ folder                               |
+
+** Replacing
+
+*In one file*, use the Vim command: ~:%s/old/new/g~ for the whole file, ~:s/old/new/g~ for the line, and with a selection {{{vkbd(:)}}} fills in the range for you. Matches are previewed while you type. Add ~c~ at the end to be asked about each one.
+
+*In a project:*
+
+1. {{{kbd(SPC s p)}}} and type what you look for.
+2. {{{kbd(C-c C-e)}}} moves the results into an editable panel.
+3. Edit it like any text, by hand or with ~:%s/old/new/g~.
+4. {{{kbd(Z Z)}}} or {{{kbd(C-c C-c)}}} writes all the changes to the files; {{{kbd(Z Q)}}} or {{{kbd(C-c C-k)}}} forgets them.
+
+The files are saved at once, so commit your work before you start.
+
+The same works for one file: {{{kbd(SPC s s)}}}, then {{{kbd(C-c C-e)}}}. There, each change goes into the file's buffer as you make it.
+
+** On the screen
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(s)}}}, {{{kbd(S)}}} | Go to the next, previous pair of characters on this line | |
+| {{{kbd(f)}}}, {{{kbd(t)}}} | Go to, or just before, a character on this line | |
+| {{{kbd(;)}}}, {{{kbd(\,)}}} | Repeat the jump forwards, backwards       | |
+| {{{kbd(g s SPC)}}}    | Type some letters, then a label: anywhere on the screen | |
+| {{{kbd(g s s)}}}      | Type two letters, then a label                  | ~evil-avy-goto-char-2~ |
+| {{{kbd(g s j)}}}, {{{kbd(g s k)}}} | A label for each line below, above | |
+| {{{kbd(g s w)}}}, {{{kbd(g s b)}}} | A label for each word after, before | |
+| {{{kbd(%)}}}          | The matching bracket                            | ~evil-jump-item~ |
+| {{{kbd(SPC s l)}}}    | Open a visible link by label                    | ~link-hint-open-link~ |
+
+** Next and previous things
+
+{{{kbd(])}}} goes to the next one and {{{kbd([)}}} to the previous one:
+
+| Second key    | Thing                 | Second key   | Thing                      |
+|---------------+-----------------------+--------------+----------------------------|
+| {{{kbd(] b)}}} | buffer               | {{{kbd(] m)}}} | start of a function      |
+| {{{kbd(] f)}}} | file in this folder  | {{{kbd(] M)}}} | end of a function        |
+| {{{kbd(] w)}}} | workspace            | {{{kbd(] h)}}} | heading                  |
+| {{{kbd(] d)}}} | change against Git   | {{{kbd(] a)}}} | argument                 |
+| {{{kbd(] e)}}} | error or search result | {{{kbd(] c)}}} | comment                |
+| {{{kbd(] t)}}} | ~TODO~ comment       | {{{kbd(] s)}}} | spelling mistake (~:checkers spell~) |
+
+** Going back
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(C-o)}}}        | Back to where you were before a jump            | |
+| {{{kbd(C-i)}}}        | Forward again                                   | |
+| {{{kbd(SPC s j)}}}    | List of jumps                                   | ~evil-show-jumps~ |
+| {{{kbd(g ;)}}}        | Where you made the last change                  | ~evil-goto-last-change~ |
+| {{{kbd(g i)}}}        | Where you typed last, in Insert state           | ~evil-insert-resume~ |
+
+** Marks and bookmarks
+
+A /mark/ is a letter for a place: {{{kbd(m a)}}} sets mark ~a~, {{{kbd(` a)}}} returns to it, {{{kbd(' a)}}} returns to its line, and {{{kbd(SPC s r)}}} lists all marks. Small letters belong to one file, capital letters work across files.
+
+A /bookmark/ has a name and survives a restart.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC b m)}}}    | Set a bookmark here                             | ~bookmark-set~ |
+| {{{kbd(SPC RET)}}}, {{{kbd(SPC s m)}}} | Jump to a bookmark             | ~bookmark-jump~ |
+| {{{kbd(SPC b M)}}}    | Delete one                                      | ~bookmark-delete~ |
+
+* Projects
+
+** What counts as a project
+
+A folder with a =.git= directory, or another sign of a root such as a =.projectile= file. Doom adds a project to its list when you open a file in it. If you want a folder that is not under version control to be a project, create an empty =.projectile= file in it.
+
+** Keys
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC p p)}}}    | Open another project in its workspace           | ~projectile-switch-project~ |
+| {{{kbd(SPC SPC)}}}, {{{kbd(SPC p f)}}} | Find a file                    | ~projectile-find-file~ |
+| {{{kbd(SPC p r)}}}    | Recent files of this project                    | ~projectile-recentf~ |
+| {{{kbd(SPC p b)}}}    | Buffers of this project                         | ~projectile-switch-to-buffer~ |
+| {{{kbd(SPC p .)}}}    | Browse the project folder                       | ~+default/browse-project~ |
+| {{{kbd(SPC p !)}}}    | Run a shell command in its root                 | ~projectile-run-shell-command-in-root~ |
+| {{{kbd(SPC p c)}}}    | Build it                                        | ~projectile-compile-project~ |
+| {{{kbd(SPC p T)}}}    | Run its tests                                   | ~projectile-test-project~ |
+| {{{kbd(SPC p R)}}}    | Run it                                          | ~projectile-run-project~ |
+| {{{kbd(SPC p C)}}}    | Repeat the last of these commands               | ~projectile-repeat-last-command~ |
+| {{{kbd(SPC p k)}}}    | Close its buffers                               | ~projectile-kill-buffers~ |
+| {{{kbd(SPC p a)}}}    | Add a project to the list                       | ~projectile-add-known-project~ |
+| {{{kbd(SPC p D)}}}    | Add all projects found in a folder              | ~+default/discover-projects~ |
+| {{{kbd(SPC p d)}}}    | Take one off the list                           | ~projectile-remove-known-project~ |
+| {{{kbd(SPC p i)}}}    | Read the list of files again                    | ~projectile-invalidate-cache~ |
+| {{{kbd(SPC p e)}}}    | Edit settings that apply to this project only   | ~projectile-edit-dir-locals~ |
+
+The project you are in is left out of the {{{kbd(SPC p p)}}} list. If a new file does not show up in {{{kbd(SPC SPC)}}}, press {{{kbd(SPC p i)}}}. For your main folder with code, this in =config.el= saves you from adding projects one by one:
+
+#+begin_src emacs-lisp
+(setq projectile-project-search-path '("~/code/" ("~/work/" . 2)))
+#+end_src
+
+* Editing text
+
+This chapter assumes the basics from the [[tut:lesson-2-editing-with-modes][tutorial]] and lists what Doom adds to Vim or does differently.
+
+** States
+
+| State   | For                         | Enter with                         | Cursor       |
+|---------+-----------------------------+------------------------------------+--------------|
+| Normal  | moving and commands         | {{{kbd(ESC)}}}                     | block        |
+| Insert  | typing                      | {{{kbd(i)}}}, {{{kbd(a)}}}, {{{kbd(o)}}}, {{{kbd(c)}}}… | bar |
+| Visual  | selecting                   | {{{kbd(v)}}}, {{{kbd(V)}}}, {{{kbd(C-v)}}} | hollow block |
+| Replace | typing over                 | {{{kbd(R)}}}                       |              |
+| Emacs   | keys of plain Emacs         | {{{kbd(C-z)}}}                     | block in another colour |
+
+{{{kbd(C-z)}}} also leaves Emacs state. {{{kbd(\ )}}} in Normal state runs just the next key as plain Emacs would.
+
+** What differs from Vim
+
+| Keys                  | In Doom                                                 |
+|-----------------------+---------------------------------------------------------|
+| {{{kbd(s)}}}, {{{kbd(S)}}} | jump to a pair of characters; use {{{kbd(c l)}}} and {{{kbd(c c)}}} for Vim's meaning |
+| {{{kbd(Y)}}}          | copies to the end of the line, like {{{kbd(D)}}} and {{{kbd(C)}}} |
+| {{{kbd(g t)}}}, {{{kbd(g T)}}} | switch workspaces, which take the place of tabs |
+| {{{kbd(K)}}}          | documentation for the thing here                        |
+| {{{kbd(g r)}}}        | runs the code you select (see [[ref:running-code][Running code]]) |
+| {{{kbd(C-w o)}}}      | enlarges the window instead of closing the others       |
+| {{{kbd(g c)}}}        | comments                                                |
+
+** Targets
+
+Actions ({{{kbd(d)}}} delete, {{{kbd(c)}}} change, {{{kbd(y)}}} copy, {{{kbd(v)}}} select, {{{kbd(g c)}}} comment, {{{kbd(=)}}} indent) combine with targets. ~i~ is the inside, ~a~ includes the surroundings.
+
+| Target                          | Means                                          |
+|---------------------------------+------------------------------------------------|
+| {{{kbd(i w)}}}, {{{kbd(i W)}}}, {{{kbd(i o)}}} | word, anything between spaces, symbol |
+| {{{kbd(i s)}}}, {{{kbd(i p)}}}  | sentence, paragraph                            |
+| {{{kbd(i ")}}}, {{{kbd(i ')}}}, {{{kbd(i q)}}} | quotes; ~q~ is any kind         |
+| {{{kbd(i ()}}}, {{{kbd(i [)}}}, {{{kbd(i {)}}}, {{{kbd(i B)}}} | brackets; ~B~ is any kind |
+| {{{kbd(i t)}}}, {{{kbd(i x)}}}  | HTML tag, HTML attribute                       |
+| {{{kbd(i a)}}}                  | argument of a function                         |
+| {{{kbd(i f)}}}                  | function                                       |
+| {{{kbd(i c)}}}                  | comment                                        |
+| {{{kbd(i i)}}}, {{{kbd(i k)}}}, {{{kbd(i j)}}} | lines with this indentation; plus the line above; plus above and below |
+| {{{kbd(i u)}}}                  | URL                                            |
+| {{{kbd(i g)}}}                  | the whole buffer                               |
+
+So {{{kbd(d a a)}}} deletes an argument with its comma, {{{kbd(y i g)}}} copies the entire file, and {{{kbd(g c i f)}}} comments out a function.
+
+** Surrounding
+
+| Keys                  | What it does                                                |
+|-----------------------+-------------------------------------------------------------|
+| {{{kbd(y s i w ")}}}  | put quotes around the word                                  |
+| {{{kbd(y s s ))}}}    | put parentheses around the line                             |
+| {{{kbd(c s " ')}}}    | change double quotes to single ones                         |
+| {{{kbd(d s ()}}}      | remove parentheses                                          |
+| {{{vkbd(S)}}}         | put the character you type next around the selection         |
+
+An opening bracket adds spaces inside, a closing one does not: {{{kbd(y s i w ()}}} gives =( word )=, {{{kbd(y s i w ))}}} gives =(word)=.
+
+** Changing lines and values
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(g c c)}}}      | Comment or uncomment the line                   | |
+| {{{kbd(] SPC)}}}      | Empty line below                                | ~+evil/insert-newline-below~ |
+| {{{kbd([ SPC)}}}      | Empty line above                                | ~+evil/insert-newline-above~ |
+| {{{kbd(J)}}}          | Join with the next line                         | ~evil-join~ |
+| {{{kbd(g =)}}}, {{{kbd(g -)}}} | Add one to, subtract one from the number here | |
+| {{{kbd(g u)}}}        | Lower case                                      | ~evil-downcase~ |
+| {{{kbd(g U)}}}        | Upper case                                      | ~evil-upcase~ |
+| {{{kbd(g l)}}}        | Align at a character: {{{kbd(g l i p =)}}}      | ~evil-lion-left~ |
+| {{{kbd(g x)}}}        | Exchange two pieces: use it on one, then on the other | ~evil-exchange~ |
+| {{{kbd(g q)}}}        | Wrap long lines                                 | ~evil-fill-and-move~ |
+| {{{kbd(=)}}}          | Fix the indentation                             | ~evil-indent~ |
+| {{{vkbd(<)}}}         | Shift the selection left and keep it            | ~+evil/shift-left~ |
+| {{{vkbd(>)}}}         | Shift the selection right and keep it           | ~+evil/shift-right~ |
+| {{{kbd(SPC c w)}}}    | Remove spaces at the ends of lines              | ~delete-trailing-whitespace~ |
+
+** Copy, paste and registers
+
+In a graphical window, copying puts the text on the system clipboard and pasting takes it from there. In a terminal this needs the ~:os tty~ module.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(p)}}}          | Paste after                                     | ~evil-paste-after~ |
+| {{{kbd(P)}}}          | Paste before                                    | ~evil-paste-before~ |
+| {{{kbd(C-p)}}}        | Right after pasting: replace it with an older copy | ~evil-paste-pop~ |
+| {{{kbd(SPC i y)}}}    | Choose from everything you have copied          | |
+| {{{kbd(SPC i r)}}}    | Show the registers                              | ~evil-show-registers~ |
+| {{{kbd(g p)}}}        | Select what you just pasted                     | ~+evil/reselect-paste~ |
+
+{{{kbd(" a y)}}} copies into register ~a~, {{{kbd(" a p)}}} pastes from it, and {{{kbd(" 0 p)}}} pastes the last thing you /copied/, ignoring what you deleted since.
+
+** Undo
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(u)}}}          | Undo                                            | ~evil-undo~ |
+| {{{kbd(C-r)}}}        | Redo                                            | ~evil-redo~ |
+| {{{kbd(SPC s u)}}}    | Show the history as a tree                      | ~vundo~ |
+
+If you undo, type something else and then want the first version back, it is not lost: it is a branch in the tree. There, {{{kbd(h)}}} and {{{kbd(l)}}} walk along the history, {{{kbd(j)}}} and {{{kbd(k)}}} change the branch, {{{kbd(RET)}}} accepts and {{{kbd(q)}}} cancels. The history is saved with the file and survives a restart.
+
+** Macros
+
+{{{kbd(q a)}}} records into register ~a~, {{{kbd(q)}}} stops, {{{kbd(@ a)}}} plays it, {{{kbd(@ @)}}} repeats. {{{kbd(10 @ a)}}} plays it ten times. With lines selected, {{{vkbd(@)}}} plays a macro on each line.
+
+** Several cursors
+
+This needs the ~:editor multiple-cursors~ module.
+
+| Keys                  | What it does                                                 |
+|-----------------------+--------------------------------------------------------------|
+| {{{kbd(M-d)}}}        | mark the word here, and with each press the next occurrence; then edit all of them together |
+| {{{vkbd(R)}}}         | mark all occurrences of the selection                        |
+| {{{kbd(g z d)}}}      | add a cursor at the next occurrence                          |
+| {{{kbd(g z j)}}}, {{{kbd(g z k)}}} | add a cursor on the line below, above           |
+| {{{kbd(g z z)}}}      | put a cursor here; {{{kbd(g z t)}}} freezes and unfreezes them |
+| {{{kbd(g z q)}}}      | remove all cursors                                           |
+
+Without the module there are good substitutes: {{{kbd(C-v)}}} with {{{vkbd(I)}}} for columns, ~:%s~ with preview for words, and {{{kbd(.)}}} with {{{kbd(n)}}} for repeating a change at the next match.
+
+** Folding
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(z a)}}}        | Fold or unfold                                  | |
+| {{{kbd(z o)}}}, {{{kbd(z c)}}} | Open, close                            | |
+| {{{kbd(z O)}}}        | Open with everything inside                     | |
+| {{{kbd(z m)}}}, {{{kbd(z r)}}} | Close all, open all                    | |
+| {{{kbd(z j)}}}        | Next fold                                       | ~+fold/next~ |
+| {{{kbd(z k)}}}        | Previous fold                                   | ~+fold/previous~ |
+| {{{kbd(z f)}}}        | Fold any lines you choose; {{{kbd(z d)}}} removes the fold | ~evil-vimish-fold/create~ |
+
+** Ex commands
+
+{{{kbd(:)}}} accepts Vim's commands, and some that Doom adds:
+
+| Command               | What it does                          |
+|-----------------------+---------------------------------------|
+| ~:al /=/~             | align the selected lines at =         |
+| ~:rev~                | reverse the order of the lines        |
+| ~:retab~              | turn tabs into spaces or back         |
+| ~:na~                 | narrow to the selection               |
+| ~:@~                  | run a macro on every line             |
+| ~:mv name~, ~:cp name~, ~:rm~ | move, copy, delete this file  |
+| ~:cd~, ~:pwd~         | change, show the current folder       |
+| ~:pg text~            | search the project                    |
+| ~:kill~, ~:killo~, ~:killa~ | close this buffer, the others, all |
+| ~:tabs~, ~:tabn name~, ~:tabc~ | list, create, delete workspaces |
+| ~:mk~, ~:com cmd~     | run make, run a command and show its output |
+| ~:lo words~           | look something up online              |
+| ~:msg~                | show the messages                     |
+
+* Completion and snippets
+
+** Completion while typing
+:PROPERTIES:
+:KEYS: elisp
+:END:
+
+In a graphical window, suggestions appear after you have typed two characters.
+
+| Keys                  | What it does                                                 |
+|-----------------------+--------------------------------------------------------------|
+| {{{ikbd(C-SPC)}}}     | ask for suggestions now                                      |
+| {{{ikbd(C-n)}}}, {{{ikbd(C-p)}}} | next, previous; without a list: complete from words in open buffers |
+| {{{ikbd(RET)}}}       | accept the selected one; if you selected none, a new line    |
+| {{{ikbd(C-SPC)}}} in the list | add a separator, then type more to filter in any order |
+| {{{ikbd(C-h)}}} in the list | documentation of the selected one                      |
+| {{{ikbd(C-g)}}}       | close the list                                               |
+
+You can also ask for a certain kind:
+
+| Keys                  | Completes                                       | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{ikbd(C-x C-f)}}}   | file names                                      | ~cape-file~ |
+| {{{ikbd(C-x C-l)}}}   | whole lines                                     | ~cape-line~ |
+| {{{ikbd(C-x C-n)}}}   | words from buffers                              | ~cape-dabbrev~ |
+| {{{ikbd(C-x C-k)}}}   | keywords of the language                        | ~cape-keyword~ |
+| {{{ikbd(C-x C-s)}}}   | snippets                                        | ~yasnippet-capf~ |
+
+Where the suggestions come from depends on the language. With the ~:tools lsp~ module they come from a language server and are much smarter. In a terminal, lists that pop up at the cursor need the ~:os tty~ module, or an Emacs that can draw them there (version 31).
+
+** Snippets
+
+A snippet is a template with a short name. Type the name in Insert state, press {{{ikbd(TAB)}}}, and it expands; {{{ikbd(TAB)}}} goes on to the next field and {{{ikbd(S-TAB)}}} back.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC i s)}}}    | Choose a snippet from a list                    | |
+
+Commands without keys: ~+snippets/new~ writes a new snippet for this kind of file, ~+snippets/edit~ changes one, ~+snippets/find~ finds one. Your own are kept in =snippets/= in your configuration folder. New files of many kinds are also filled in from a template, such as the first line of a shell script.
+
+** Inserting things
+
+| Keys                  | What it inserts                                 | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC i e)}}}    | an emoji                                        | ~emoji-search~ |
+| {{{kbd(SPC i u)}}}    | any Unicode character, by its name              | ~insert-char~ |
+| {{{kbd(SPC i f)}}}    | the name of the current file                    | ~+default/insert-file-path~ |
+
+* Working with code
+
+** Modules for languages
+
+Out of the box Doom knows Emacs Lisp, shell scripts, Markdown and Org. For other languages, switch on a module under ~:lang~ in =init.el=, for example ~python~, ~(java +lsp)~ or ~javascript~, and run =doom sync=.
+
+There are three levels of support:
+
+1. *The language module alone* gives colours, indentation and commands under {{{kbd(SPC m)}}}.
+2. *With ~+lsp~ and the ~:tools lsp~ module* you get what IDEs have: exact completion, errors, renaming, code actions. You also need to install the /language server/ of the language yourself. =doom doctor= and the documentation of the module tell you which one.
+3. *With ~:tools debugger~* you can step through a program.
+
+** Finding definitions
+
+These work with or without a language server; without one, Doom falls back to searching.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(g d)}}}, {{{kbd(SPC c d)}}} | Go to the definition               | ~+lookup/definition~ |
+| {{{kbd(g D)}}}, {{{kbd(SPC c D)}}} | Where it is used                   | ~+lookup/references~ |
+| {{{kbd(g I)}}}, {{{kbd(SPC c i)}}} | Implementations                    | ~+lookup/implementations~ |
+| {{{kbd(SPC c t)}}}    | Definition of its type                          | ~+lookup/type-definition~ |
+| {{{kbd(K)}}}, {{{kbd(SPC c k)}}} | Documentation                        | ~+lookup/documentation~ |
+| {{{kbd(SPC s o)}}}    | Look it up online                               | ~+lookup/online~ |
+| {{{kbd(C-o)}}}        | Back                                            | |
+
+** Errors
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC c x)}}}    | List of errors                                  | ~+default/diagnostics~ |
+| {{{kbd(] e)}}}        | Next error                                      | ~next-error~ |
+| {{{kbd([ e)}}}        | Previous error                                  | ~previous-error~ |
+
+Doom finds errors with programs that must be installed separately, such as ~shellcheck~ for shell scripts. If nothing is ever underlined, the program is missing: run ~flycheck-verify-setup~ to see which.
+
+** Running code
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(g r)}}}        | Run a target, for example {{{kbd(g r i p)}}}    | ~+eval:region~ |
+| {{{kbd(g R)}}}        | Run the whole buffer                            | ~+eval/buffer~ |
+| {{{kbd(SPC c e)}}}    | Run the selection, or the buffer                | ~+eval/buffer-or-region~ |
+| {{{kbd(SPC c E)}}}    | Run the selection and put the result in its place | ~+eval:replace-region~ |
+| {{{kbd(SPC o r)}}}    | Open an interactive shell of the language       | ~+eval/open-repl-other-window~ |
+| {{{kbd(SPC c s)}}}    | Send the selection there                        | ~+eval/buffer-or-region-in-repl~ |
+
+** Compiling and testing
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC c c)}}}    | Run a build command in this folder              | ~compile~ |
+| {{{kbd(SPC c C)}}}    | Run it again                                    | ~recompile~ |
+| {{{kbd(SPC p c)}}}    | Build in the project root                       | ~projectile-compile-project~ |
+| {{{kbd(SPC p T)}}}    | Test                                            | ~projectile-test-project~ |
+
+The output opens in a popup. File names with line numbers in it are links: {{{kbd(RET)}}} follows one, {{{kbd(] e)}}} walks through them from your code, and {{{kbd(g r)}}} in the panel runs the command again.
+
+** Formatting
+:PROPERTIES:
+:NEEDS: :editor format
+:END:
+
+This needs the ~:editor format~ module. With ~(format +onsave)~ files are formatted when saved.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC c f)}}}    | Format the buffer or the selection              | ~+format/region-or-buffer~ |
+| {{{kbd(g Q)}}}        | Format a target                                 | ~+format:region~ |
+
+~:w~ formats and saves; to save without formatting, use {{{kbd(SPC u SPC f s)}}}.
+
+** Language server keys
+:PROPERTIES:
+:NEEDS: :tools lsp
+:END:
+
+With ~(lsp +eglot)~ in ~:tools~, a ~+lsp~ flag on your language, and the server installed:
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC c a)}}}    | Suggested fixes and refactorings                | ~eglot-code-actions~ |
+| {{{kbd(SPC c r)}}}    | Rename everywhere                               | ~eglot-rename~ |
+| {{{kbd(SPC c j)}}}    | Find a symbol in the project                    | ~consult-eglot-symbols~ |
+
+Without ~+eglot~, Doom uses another client, lsp-mode, with the same keys and more commands under {{{kbd(SPC c l)}}}.
+
+* Dired, the file manager
+:PROPERTIES:
+:KEYS: dired
+:END:
+
+Dired shows a folder as a buffer. {{{kbd(SPC o -)}}} opens the folder of the current file and {{{kbd(SPC f d)}}} asks for one. Usual movements and searches work.
+
+** Moving around
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(RET)}}}, {{{kbd(l)}}} | Open the file or folder                  | ~dired-find-file~ |
+| {{{kbd(-)}}}, {{{kbd(h)}}} | Parent folder                              | ~dired-up-directory~ |
+| {{{kbd(g o)}}}        | Open in another window                          | ~dired-find-file-other-window~ |
+| {{{kbd(g O)}}}        | Look at it without leaving                      | ~dired-view-file~ |
+| {{{kbd(TAB)}}}        | Unfold a folder in place                        | ~dirvish-subtree-toggle~ |
+| {{{kbd(()}}}          | Hide or show the details                        | ~dired-hide-details-mode~ |
+| {{{kbd(o)}}}          | Sort by name or by date                         | ~dired-sort-toggle-or-edit~ |
+| {{{kbd(g r)}}}        | Read the folder again                           | ~revert-buffer~ |
+| {{{kbd(?)}}}          | Menu with all commands                          | ~dirvish-dispatch~ |
+| {{{kbd(q)}}}          | Leave                                           | ~dirvish-quit~ |
+
+** Marking
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(m)}}}          | Mark                                            | ~dired-mark~ |
+| {{{kbd(u)}}}          | Unmark                                          | ~dired-unmark~ |
+| {{{kbd(U)}}}          | Unmark all                                      | ~dired-unmark-all-marks~ |
+| {{{kbd(t)}}}          | Swap marked and unmarked                        | ~dired-toggle-marks~ |
+| {{{kbd(% m)}}}        | Mark names that match a regular expression      | ~dired-mark-files-regexp~ |
+| {{{kbd(* /)}}}        | Mark all folders                                | ~dired-mark-directories~ |
+
+** Acting on files
+
+These act on the marked files, or on the one at the cursor when nothing is marked.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(C)}}}          | Copy                                            | ~dired-do-copy~ |
+| {{{kbd(R)}}}          | Rename or move                                  | ~dired-do-rename~ |
+| {{{kbd(D)}}}          | Delete                                          | ~dired-do-delete~ |
+| {{{kbd(d)}}}          | Flag for deletion                               | ~dired-flag-file-deletion~ |
+| {{{kbd(x)}}}          | Delete the flagged ones                         | ~dired-do-flagged-delete~ |
+| {{{kbd(+)}}}          | New folder                                      | ~dired-create-directory~ |
+| {{{kbd(M)}}}          | Change permissions                              | ~dired-do-chmod~ |
+| {{{kbd(Z)}}}          | Compress or unpack                              | ~dired-do-compress~ |
+| {{{kbd(!)}}}          | Run a shell command on them                     | ~dired-do-shell-command~ |
+| {{{kbd(Q)}}}          | Search and replace inside them                  | ~dired-do-find-regexp-and-replace~ |
+| {{{kbd(Y)}}}          | Copy their names                                | ~dired-copy-filename-as-kill~ |
+
+To move files between folders, open both in two windows: Dired then suggests the other window's folder as the destination.
+
+** Renaming by editing
+
+{{{kbd(i)}}} or {{{kbd(C-c C-e)}}} makes the names editable. Change them with everything you know: ~:%s~, macros, column selection. {{{kbd(Z Z)}}} renames the files, {{{kbd(Z Q)}}} cancels, and so does {{{kbd(ESC)}}} in Normal state.
+
+It also works from a file prompt: press {{{kbd(SPC f f)}}}, go to a folder, type a part of the names, and press {{{kbd(C-c C-e)}}}. The matching files open in a panel that is already editable.
+
+* Git
+
+Doom works with Git in two ways: signs and keys in your files for small things, and Magit for everything else.
+
+** In a file
+
+Coloured bars at the edge of the window show added, changed and removed lines since the last commit. /Hunk/ is Git's word for one changed place.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(] d)}}}, {{{kbd(SPC g ])}}} | Next hunk                          | ~+vc-gutter/next-hunk~ |
+| {{{kbd([ d)}}}, {{{kbd(SPC g [)}}} | Previous hunk                      | ~+vc-gutter/previous-hunk~ |
+| {{{kbd(SPC g s)}}}    | Stage the hunk                                  | ~+vc-gutter/stage-hunk~ |
+| {{{kbd(SPC g r)}}}    | Revert the hunk                                 | ~+vc-gutter/save-and-revert-hunk~ |
+| {{{kbd(SPC g R)}}}    | Revert the whole file                           | ~vc-revert~ |
+| {{{kbd(SPC g S)}}}    | Stage the file                                  | ~magit-file-stage~ |
+| {{{kbd(SPC g B)}}}    | Who wrote each line; {{{kbd(q)}}} leaves        | ~magit-blame-addition~ |
+| {{{kbd(SPC g L)}}}    | History of this file                            | ~magit-log-buffer-file~ |
+| {{{kbd(SPC g t)}}}    | Step through old versions                       | ~git-timemachine-toggle~ |
+| {{{kbd(SPC g y)}}}    | Copy a link to this line on GitHub or similar   | ~+vc/git-link-kill~ |
+| {{{kbd(SPC g o o)}}}  | Open it in the browser                          | ~+vc/git-link~ |
+
+** Opening Magit
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC g g)}}}    | Status of the repository                        | ~magit-status~ |
+| {{{kbd(SPC g /)}}}    | Menu of all actions                             | ~magit-dispatch~ |
+| {{{kbd(SPC g .)}}}    | Menu of actions for this file                   | ~magit-file-dispatch~ |
+| {{{kbd(SPC g b)}}}    | Switch branch                                   | ~magit-branch-checkout~ |
+| {{{kbd(SPC g F)}}}    | Fetch                                           | ~magit-fetch~ |
+| {{{kbd(SPC g C)}}}    | Clone a repository                              | ~magit-clone~ |
+
+** In the status buffer
+:PROPERTIES:
+:KEYS: magit
+:END:
+
+Everything is a section that you can unfold and act on: a group of files, a file, a hunk, a commit. You can select a few lines with {{{kbd(V)}}} and stage only those.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(TAB)}}}        | Unfold or fold                                  | ~magit-section-toggle~ |
+| {{{kbd(s)}}}          | Stage                                           | ~magit-stage~ |
+| {{{kbd(S)}}}          | Stage all files that Git knows                  | ~magit-stage-modified~ |
+| {{{kbd(u)}}}          | Unstage                                         | |
+| {{{kbd(x)}}}          | Discard; it asks first                          | |
+| {{{kbd(c)}}}          | Commit…                                         | ~magit-commit~ |
+| {{{kbd(b)}}}          | Branch…                                         | ~magit-branch~ |
+| {{{kbd(F)}}}          | Pull…                                           | ~magit-pull~ |
+| {{{kbd(f)}}}          | Fetch…                                          | ~magit-fetch~ |
+| {{{kbd(p)}}}          | Push…                                           | ~magit-push~ |
+| {{{kbd(l)}}}          | Log…                                            | ~magit-log~ |
+| {{{kbd(d)}}}          | Diff…                                           | ~magit-diff~ |
+| {{{kbd(m)}}}          | Merge…                                          | ~magit-merge~ |
+| {{{kbd(r)}}}          | Rebase…                                         | ~magit-rebase~ |
+| {{{kbd(Z)}}}          | Stash…                                          | ~magit-stash~ |
+| {{{kbd(A)}}}          | Cherry-pick…                                    | ~magit-cherry-pick~ |
+| {{{kbd(O)}}}          | Reset…                                          | ~magit-reset~ |
+| {{{kbd(g j)}}}        | Next section                                    | ~magit-section-forward-sibling~ |
+| {{{kbd(g k)}}}        | Previous section                                | ~magit-section-backward-sibling~ |
+| {{{kbd(`)}}}          | What Git really said: the output of its commands | ~magit-process-buffer~ |
+| {{{kbd(g r)}}}        | Refresh                                         | ~magit-refresh~ |
+| {{{kbd(?)}}}          | All keys                                        | ~magit-dispatch~ |
+| {{{kbd(q)}}}          | Leave                                           | |
+
+An ellipsis means that a panel with options opens first. The panel is the best way to learn: after {{{kbd(c)}}}, for example, you see ~c~ for a new commit, ~a~ for adding to the last one and ~w~ for changing only its message.
+
+** Writing the commit message
+
+You are in Insert state right away. {{{kbd(Z Z)}}} or {{{kbd(C-c C-c)}}} commits, {{{kbd(Z Q)}}} or {{{kbd(C-c C-k)}}} cancels.
+
+** Resolving conflicts
+:PROPERTIES:
+:KEYS: conflict
+:END:
+
+Open the file from Magit's status. Doom notices the conflict markers and adds keys to the local leader menu:
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC m n)}}}    | Next conflict                                   | ~smerge-next~ |
+| {{{kbd(SPC m p)}}}    | Previous conflict                               | ~smerge-prev~ |
+| {{{kbd(SPC m u)}}}    | Keep the upper version                          | ~smerge-keep-upper~ |
+| {{{kbd(SPC m l)}}}    | Keep the lower version                          | ~smerge-keep-lower~ |
+| {{{kbd(SPC m a)}}}    | Keep both                                       | ~smerge-keep-all~ |
+
+Or edit by hand. Then save, and stage the file in Magit.
+
+* Terminals and commands
+
+** One command
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC p !)}}}    | Run in the project root and show the output     | ~projectile-run-shell-command-in-root~ |
+| {{{kbd(SPC p &)}}}    | The same in the background                      | ~projectile-run-async-shell-command-in-root~ |
+| {{{kbd(SPC c c)}}}    | Run as a build, with links to errors            | ~compile~ |
+
+~:!command~ works as in Vim, and ~:r !command~ inserts the output.
+
+** Terminals
+
+A terminal inside Emacs needs one of the modules under ~:term~:
+
+| Module      | What it is                                                                     |
+|-------------+--------------------------------------------------------------------------------|
+| ~vterm~     | A full terminal, fast enough for ~htop~ or ~vim~. It is compiled on first use and needs ~cmake~, a C compiler and an Emacs with module support |
+| ~ghostel~   | A newer full terminal                                                          |
+| ~eshell~    | A shell written in Emacs Lisp; works everywhere, also on Windows               |
+| ~shell~, ~term~ | Simpler ones without extra requirements                                    |
+
+| Keys                  | What it does                                                 |
+|-----------------------+--------------------------------------------------------------|
+| {{{kbd(SPC o t)}}}    | show or hide the terminal as a popup; there is one per workspace |
+| {{{kbd(SPC o T)}}}    | open one in the current window                               |
+| {{{kbd(SPC o e)}}}, {{{kbd(SPC o E)}}} | the same for Eshell                         |
+
+In a terminal, type in Insert state. {{{kbd(ESC)}}} brings you to Normal state, where you can move, search and copy as in any buffer; {{{kbd(i)}}} returns to the prompt.
+
+* Notes and Org
+
+Org is a whole world of its own: notes, tasks, calendars, tables, documents. Here are only the doors into it.
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC X)}}}, {{{kbd(SPC n n)}}} | Write down a note or a task, from anywhere | ~org-capture~ |
+| {{{kbd(SPC n a)}}}    | Agenda                                          | ~org-agenda~ |
+| {{{kbd(SPC n t)}}}    | All tasks                                       | ~org-todo-list~ |
+| {{{kbd(SPC n f)}}}    | Open a file from your notes folder              | ~+default/find-in-notes~ |
+| {{{kbd(SPC n s)}}}    | Search your notes                               | ~+default/org-notes-search~ |
+| {{{kbd(SPC n l)}}}    | Remember a link to this place                   | ~org-store-link~ |
+
+Notes live in =~/org/=; change ~org-directory~ in =config.el= if you want them elsewhere. Inside an Org file, {{{kbd(SPC m)}}} holds everything specific to Org.
+
+* Appearance and toggles
+
+** Switching things on and off
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC t l)}}}    | Line numbers: normal, relative, none            | ~doom/toggle-line-numbers~ |
+| {{{kbd(SPC t w)}}}    | Wrap long lines                                 | ~visual-line-mode~ |
+| {{{kbd(SPC t r)}}}    | Read only                                       | ~read-only-mode~ |
+| {{{kbd(SPC t b)}}}    | Big font, for presentations                     | ~doom-big-font-mode~ |
+| {{{kbd(SPC t F)}}}    | Full screen                                     | ~toggle-frame-fullscreen~ |
+| {{{kbd(SPC t c)}}}    | A line at the maximum width of text             | ~global-display-fill-column-indicator-mode~ |
+| {{{kbd(SPC t I)}}}    | Indent with tabs or spaces                      | ~doom/toggle-indent-style~ |
+| {{{kbd(SPC t f)}}}    | Error checking                                  | ~flycheck-mode~ |
+| {{{kbd(SPC t d)}}}    | Git marks at the edge                           | ~diff-hl-mode~ |
+
+These last until you close the buffer or Emacs. To make something permanent, set it in [[ref:configuration][your configuration]]. More toggles come with modules: ~:ui zen~ for distraction-free writing ({{{kbd(SPC t z)}}}), ~:checkers spell~ for spelling ({{{kbd(SPC t s)}}}), ~:ui indent-guides~ ({{{kbd(SPC t i)}}}).
+
+** Size of the text
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(C-=)}}}        | Larger, in this buffer                          | ~text-scale-increase~ |
+| {{{kbd(C--)}}}        | Smaller, in this buffer                         | ~text-scale-decrease~ |
+| {{{kbd(M-C-=)}}}      | Larger everywhere                               | ~doom/increase-font-size~ |
+| {{{kbd(M-C--)}}}      | Smaller everywhere                              | ~doom/decrease-font-size~ |
+| {{{kbd(C-+)}}}        | Back to normal                                  | ~doom/reset-font-size~ |
+
+** Themes
+
+{{{kbd(SPC h t)}}} tries a theme until the next restart. Set ~doom-theme~ in =config.el= to keep it.
+
+** On a Mac
+
+Besides the keys in this book, the usual ones work: Command with {{{kbd(c)}}}, {{{kbd(v)}}}, {{{kbd(x)}}}, {{{kbd(z)}}}, {{{kbd(s)}}}, {{{kbd(a)}}} and {{{kbd(f)}}}. Command with a digit goes to a workspace, Command with {{{kbd(t)}}} makes a new one, Command with {{{kbd(w)}}} closes the window, Command with {{{kbd(+)}}} and {{{kbd(-)}}} changes the size of the text. ~M-~ is the Option key.
+
+* Help
+
+** Asking about keys and commands
+
+| Keys                  | What it answers                                 | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC h k)}}}    | What does this key do?                          | ~describe-key~ |
+| {{{kbd(SPC h w)}}}    | Which key runs this command?                    | ~where-is~ |
+| {{{kbd(SPC h b b)}}}  | Which keys are there in this buffer?            | ~describe-bindings~ |
+| {{{kbd(SPC h f)}}}    | What does this function or command do?          | ~describe-function~ |
+| {{{kbd(SPC h x)}}}    | The same, commands only                         | ~describe-command~ |
+| {{{kbd(SPC h v)}}}    | What is this variable, and what is its value?   | ~describe-variable~ |
+| {{{kbd(SPC h o)}}}    | Any of the two                                  | ~describe-symbol~ |
+| {{{kbd(SPC h m)}}}    | Which modes are on here, and what are their keys? | ~describe-mode~ |
+| {{{kbd(SPC h F)}}}    | What is this colour or font style?              | ~describe-face~ |
+| {{{kbd(SPC h ')}}}    | What is this character?                         | ~doom/describe-char~ |
+| {{{kbd(SPC h l)}}}    | What did I just press?                          | ~view-lossage~ |
+| {{{kbd(SPC h e)}}}    | What were the last messages?                    | ~view-echo-area-messages~ |
+| {{{kbd(SPC h a)}}}    | What is there about this word?                  | ~apropos~ |
+
+In a help page, {{{kbd(TAB)}}} goes to the next link, {{{kbd(RET)}}} follows it and {{{kbd(q)}}} closes the page. The help keys also work after {{{kbd(C-h)}}} instead of {{{kbd(SPC h)}}}.
+
+** Asking about Doom
+
+| Keys                  | What it shows                                   | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC h h)}}}    | Doom's documentation                            | ~doom/help~ |
+| {{{kbd(SPC h d s)}}}  | Search its headings                             | ~doom/docs-headings~ |
+| {{{kbd(SPC h d m)}}}  | Documentation of a module                       | ~doom/describe-module~ |
+| {{{kbd(SPC h p)}}}    | A package: which module installs it, where it is configured | ~doom/describe-package~ |
+| {{{kbd(SPC h u)}}}    | Doom's configuration functions, such as ~set-popup-rule!~ | ~doom/describe-autodef~ |
+| {{{kbd(SPC h V)}}}    | Settings that Doom itself offers                | ~doom/describe-option~ |
+| {{{kbd(SPC h n)}}}    | What is new                                     | ~doom/help-news~ |
+| {{{kbd(SPC h d v)}}}  | Versions                                        | ~doom/version~ |
+
+In your configuration files, {{{kbd(K)}}} on any name opens its documentation, and {{{kbd(g d)}}} its source. On a module in =init.el=, {{{kbd(K)}}} opens the documentation of that module.
+
+** Manuals
+
+| Keys                  | What it opens                                   | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC h i)}}}    | All installed manuals                           | ~info~ |
+| {{{kbd(SPC h R)}}}    | One manual by name                              | ~info-display-manual~ |
+| {{{kbd(SPC h W)}}}    | A system manual page                            | ~+default/man-or-woman~ |
+
+* Quitting and restarting
+
+| Keys                  | What it does                                    | Command |
+|-----------------------+-------------------------------------------------+---------|
+| {{{kbd(SPC q q)}}}    | Quit; offers to save and remembers the session  | ~save-buffers-kill-terminal~ |
+| {{{kbd(SPC q Q)}}}    | Quit without saving                             | ~evil-quit-all-with-error-code~ |
+| {{{kbd(SPC q r)}}}    | Restart                                         | ~doom/restart~ |
+| {{{kbd(SPC q f)}}}    | Close this frame only                           | ~delete-frame~ |
+| {{{kbd(SPC q K)}}}    | Quit, and stop the server as well               | ~save-buffers-kill-emacs~ |
+
+After a restart, {{{kbd(SPC q l)}}} brings your session back.
+
+*Opening files from outside.* A graphical Doom listens for ~emacsclient~. =emacsclient -n file.txt= in a terminal opens the file in the running Emacs. As the editor for Git and other programs, set =export EDITOR="emacsclient"=; finish such a file with {{{kbd(Z Z)}}}.
+
+*Running in the background.* =emacs --daemon= starts Emacs without a window, and =emacsclient -c= opens one instantly. {{{kbd(SPC q q)}}} then closes only the window.
+
+* Configuration
+
+** Where things are
+
+| What                 | Where                                                        |
+|----------------------+--------------------------------------------------------------|
+| Doom itself          | =~/.config/emacs= or =~/.emacs.d=. Do not change anything there |
+| Your configuration   | =~/.config/doom= or =~/.doom.d=. Keep it under version control |
+| The ~doom~ program   | =~/.config/emacs/bin/doom=; add this folder to your ~PATH~   |
+
+{{{kbd(SPC f p)}}} opens a file of your configuration, {{{kbd(SPC f P)}}} opens the folder.
+
+** The three files
+
+| File          | Contains                                      | Afterwards                               |
+|---------------+-----------------------------------------------+------------------------------------------|
+| =init.el=     | the list of modules                           | =doom sync= and restart                  |
+| =packages.el= | extra packages                                | =doom sync= and restart                  |
+| =config.el=   | everything else                               | restart, or {{{kbd(SPC h r r)}}}; no sync needed |
+
+{{{kbd(SPC h r r)}}} runs =doom sync= in a popup and loads your configuration into the running Emacs. It is convenient, but not perfect: when something behaves oddly afterwards, restart. To try a single line, put the cursor on it and press {{{kbd(g r r)}}}.
+
+** Modules
+
+In =init.el=, a module is on when there are no semicolons before its name. Some take options, called /flags/: write them in parentheses.
+
+#+begin_src emacs-lisp
+:ui
+treemacs                ; on
+;;zen                   ; off
+(vc-gutter +pretty)     ; on, with a flag
+#+end_src
+
+Modules that are off by default and worth a look:
+
+| Module                     | Gives you                                             |
+|----------------------------+-------------------------------------------------------|
+| ~:ui treemacs~             | a file tree                                           |
+| ~:term vterm~              | a terminal                                            |
+| ~:tools lsp~               | IDE features, together with ~+lsp~ on a language      |
+| ~(:editor format +onsave)~ | formatting on save                                    |
+| ~:editor multiple-cursors~ | several cursors                                       |
+| ~:checkers spell~          | spell checking                                        |
+| ~:ui window-select~        | choosing a window by letter                           |
+| ~:ui zen~                  | distraction-free writing                              |
+| ~:ui indent-guides~        | vertical lines for indentation                        |
+| ~:tools direnv~            | environment variables per project                     |
+| ~:os tty~                  | better behaviour in a terminal                        |
+| ~:tools tree-sitter~       | more precise colours and code structure               |
+
+** Settings
+
+#+begin_src emacs-lisp
+;; config.el
+(setq user-full-name "Your Name"
+      user-mail-address "you@example.com")
+
+(setq doom-theme 'doom-one)
+(setq doom-font (font-spec :family "JetBrains Mono" :size 14))
+(setq display-line-numbers-type 'relative)
+(setq org-directory "~/org/")
+#+end_src
+
+Settings of a package go into ~after!~. Doom loads packages when they are needed, and this way your value is applied after Doom's own:
+
+#+begin_src emacs-lisp
+(after! magit
+  (setq magit-diff-refine-hunk 'all))
+#+end_src
+
+Do not wrap variables that start with ~doom-~ or ~+~, or paths such as ~org-directory~: they are read earlier.
+
+*Settings for one kind of file* use a hook, and *for one project* a file named =.dir-locals.el=, which {{{kbd(SPC p e)}}} creates for you.
+
+#+begin_src emacs-lisp
+(setq-hook! 'sh-mode-hook sh-basic-offset 2)
+(add-hook! 'org-mode-hook #'visual-line-mode)
+#+end_src
+
+** Keys of your own
+
+~map!~ defines keys. The letters say in which state: ~:n~ Normal, ~:i~ Insert, ~:v~ Visual, and they can be combined, as in ~:nv~.
+
+#+begin_src emacs-lisp
+;; A key for Normal state
+(map! :n "C-s" #'save-buffer)
+
+;; Entries in the leader menu
+(map! :leader
+      :desc "Find a word in notes" "s n" #'+default/org-notes-search
+      (:prefix ("y" . "my things")
+       :desc "Open the inbox" "i" (cmd! (find-file "~/org/inbox.org"))
+       :desc "Today's agenda" "a" #'org-agenda-list))
+
+;; Only in Dired
+(map! :after dired
+      :map dired-mode-map
+      :n "e" #'dired-find-file)
+
+;; Remove a key
+(map! :n "C-t" nil)
+#+end_src
+
+Leave Insert state by typing two letters quickly:
+
+#+begin_src emacs-lisp
+(setq evil-escape-key-sequence "jk")
+#+end_src
+
+Give {{{kbd(s)}}} and {{{kbd(S)}}} their Vim meaning back:
+
+#+begin_src emacs-lisp
+(remove-hook 'doom-first-input-hook #'evil-snipe-mode)
+#+end_src
+
+To see whether your key works, ask with {{{kbd(SPC h k)}}}. If the answer is another command, a more specific keymap wins: find its name in the help page and bind the key there with ~:map~.
+
+** Packages
+
+#+begin_src emacs-lisp
+;; packages.el
+(package! rainbow-mode)
+
+(package! some-package
+  :recipe (:host github :repo "someone/some-package"))
+
+(package! evil-snipe :disable t)      ; do not use this one
+#+end_src
+
+#+begin_src emacs-lisp
+;; config.el
+(use-package! rainbow-mode
+  :commands rainbow-mode)
+#+end_src
+
+Then run =doom sync= and restart. Do not use ~package-install~: Doom would remove the package at the next sync. Many instructions on the web use ~use-package~ with ~:ensure t~; in Doom, declare the package in =packages.el= and leave ~:ensure~ out.
+
+* The doom command
+
+| Command         | When                                                                                       |
+|-----------------+--------------------------------------------------------------------------------------------|
+| =doom sync=     | after changing =init.el= or =packages.el=, and after updating Emacs itself                 |
+| =doom upgrade=  | to update Doom and all packages                                                            |
+| =doom doctor=   | when something is wrong: missing programs, fonts, mistakes in the configuration            |
+| =doom env=      | when Doom does not find programs that your terminal finds: it saves your shell's ~PATH~    |
+| =doom gc=       | now and then, to remove packages that are no longer used                                   |
+| =doom info=     | to collect information for a bug report                                                    |
+| =doom help sync= | to read about any of them                                                                 |
+
+Restart Emacs after =doom sync= and =doom upgrade=.
+
+* Troubleshooting
+
+** First steps
+
+1. Restart Emacs. A surprising number of oddities end there.
+2. Run =doom sync=, then restart.
+3. Run =doom doctor= and read what it says.
+4. Undo your last change to the configuration. If you keep it in Git, =git diff= shows it.
+5. Look at {{{kbd(SPC h e)}}}: the message that flashed by is still there.
+
+** Is it Doom or my configuration?
+
+{{{kbd(SPC h E)}}} opens a sandbox: a separate Emacs where you can run a piece of code with Doom but without your configuration, or without either. If the problem disappears there, it comes from your files.
+
+{{{kbd(SPC h d d)}}} switches debug mode on. The next error then opens a /backtrace/ that shows where it came from, which is also what people will ask for when you report a bug.
+
+** Common situations
+
+| What you see                                  | What is going on                                                        |
+|-----------------------------------------------+-------------------------------------------------------------------------|
+| Letters do strange things                     | You are in Normal state. {{{kbd(i)}}} to type, {{{kbd(u)}}} to undo      |
+| Nothing reacts to {{{kbd(SPC)}}}              | You are in Insert state ({{{kbd(ESC)}}}) or in Emacs state ({{{kbd(C-z)}}}) |
+| A question at the bottom waits for an answer  | {{{kbd(ESC)}}} or {{{kbd(C-g)}}}. If the cursor is elsewhere, click on the question first |
+| Half of the file is gone                      | It is narrowed: {{{kbd(SPC b -)}}}. Or folded: {{{kbd(z r)}}}             |
+| My windows are a mess                         | {{{kbd(C-w u)}}} until it looks right                                   |
+| The buffer I look for is not in {{{kbd(SPC \,)}}} | It is in another workspace: {{{kbd(SPC <)}}}                        |
+| A new file does not appear in {{{kbd(SPC SPC)}}} | {{{kbd(SPC p i)}}}, or it is ignored by Git                          |
+| {{{kbd(C-`)}}} or {{{kbd(C-;)}}} does nothing | Terminals cannot send them. Use {{{kbd(SPC ~)}}} and {{{kbd(SPC a)}}}, or the graphical Emacs |
+| A change in =config.el= has no effect         | Wrap it in ~after!~, or check that you do not have both =~/.doom.d= and =~/.config/doom= |
+| A key of mine does not work                   | {{{kbd(SPC h k)}}} shows which one wins                                 |
+| Icons are boxes                               | Install the font: {{{kbd(SPC :)}}}, ~nerd-icons-install-fonts~, then restart |
+| "Command not found" for an installed program  | =doom env=, then restart                                                |
+
+** Where to ask
+
+The [[https://discourse.doomemacs.org][Doom forum]]. Search it first; most problems have been solved there already. Include what you did, what you expected, what happened, and the output of =doom info=.
+
+* If you come from another editor
+
+** From VS Code or JetBrains
+
+| You want                         | In Doom                                                     |
+|----------------------------------+-------------------------------------------------------------|
+| Command palette                  | {{{kbd(SPC :)}}}                                            |
+| Go to file                       | {{{kbd(SPC SPC)}}}                                          |
+| Search in all files              | {{{kbd(SPC s p)}}}                                          |
+| Replace in all files             | {{{kbd(SPC s p)}}}, {{{kbd(C-c C-e)}}}, edit, {{{kbd(Z Z)}}} |
+| Go to symbol                     | {{{kbd(SPC s i)}}}                                          |
+| Go to definition, and back       | {{{kbd(g d)}}}, {{{kbd(C-o)}}}                              |
+| Rename a symbol, quick fix       | {{{kbd(SPC c r)}}}, {{{kbd(SPC c a)}}} with a language server |
+| Switch to the last file          | {{{kbd(SPC `)}}}                                            |
+| Side bar with files              | {{{kbd(SPC o p)}}} with ~:ui treemacs~, or {{{kbd(SPC o -)}}} |
+| Terminal                         | {{{kbd(SPC o t)}}} with ~:term vterm~                       |
+| Git panel                        | {{{kbd(SPC g g)}}}                                          |
+| Toggle comment                   | {{{kbd(g c c)}}}                                            |
+| Several projects in several windows | workspaces: {{{kbd(SPC p p)}}}, {{{kbd(M-1)}}}           |
+| Settings                         | {{{kbd(SPC f p)}}}                                          |
+
+** From plain Emacs
+
+| Plain Emacs                | In Doom                                   |
+|----------------------------+-------------------------------------------|
+| ~C-x C-f~                  | {{{kbd(SPC f f)}}}                        |
+| ~C-x C-s~                  | {{{kbd(SPC f s)}}}                        |
+| ~C-x b~                    | {{{kbd(SPC \,)}}} or {{{kbd(SPC <)}}}     |
+| ~C-x k~                    | {{{kbd(SPC b k)}}}                        |
+| ~C-x 1~, ~C-x 2~, ~C-x 3~  | {{{kbd(C-w C-o)}}}, {{{kbd(C-w s)}}}, {{{kbd(C-w v)}}} |
+| ~C-x o~                    | {{{kbd(C-w w)}}}                          |
+| ~M-x~                      | {{{kbd(SPC :)}}}, or {{{kbd(M-x)}}} as before |
+| ~C-u~                      | {{{kbd(SPC u)}}}                          |
+| ~C-h~                      | {{{kbd(SPC h)}}}, or {{{kbd(C-h)}}} as before |
+| ~C-c~ of a mode            | {{{kbd(SPC m)}}}, and most ~C-c~ keys as before |
+
+** From Vim
+
+| Vim                        | In Doom                                                       |
+|----------------------------+---------------------------------------------------------------|
+| ~:e~, ~:w~, ~:q~, ~:s~     | the same                                                      |
+| tabs                       | workspaces                                                    |
+| ~:ls~, ~:b name~           | {{{kbd(SPC \,)}}}                                             |
+| ~C-^~                      | {{{kbd(SPC `)}}}, and {{{kbd(C-^)}}} works as well            |
+| ~:make~, quickfix list     | {{{kbd(SPC c c)}}}, {{{kbd(] e)}}}                            |
+| ~.vimrc~                   | =config.el=                                                   |
+| plugins for surround, comments, easymotion | already there                                 |
+
+* Appendix: the complete leader menu
+
+This is the whole menu as Doom builds it, read out of a running Emacs. An entry with a module in the last column does nothing, or is missing, until you enable that module in =init.el=. Windows ({{{kbd(SPC w)}}}) and help ({{{kbd(SPC h)}}}) are covered in full in their chapters [[ref:windows][Windows]] and [[ref:help][Help]].
+
+** Menu: First level
+
+| Keys | What it does | Command |
+|-+-+-|
+| {{{kbd(SPC ')}}} | Resume last search | ~vertico-repeat~ |
+| {{{kbd(SPC *)}}} | Search for symbol in project | ~+default/search-project-for-symbol-at-point~ |
+| {{{kbd(SPC \,)}}} | Switch workspace buffer | ~persp-switch-to-buffer~ |
+| {{{kbd(SPC .)}}} | Find file | ~find-file~ |
+| {{{kbd(SPC /)}}} | Search project | ~+default/search-project~ |
+| {{{kbd(SPC :)}}} | M-x | ~execute-extended-command~ |
+| {{{kbd(SPC ;)}}} | Eval expression | ~pp-eval-expression~ |
+| {{{kbd(SPC <)}}} | Switch buffer | ~switch-to-buffer~ |
+| {{{kbd(SPC `)}}} | Switch to last buffer | ~evil-switch-to-windows-last-buffer~ |
+| {{{kbd(SPC a)}}} | Actions | ~embark-act~ |
+| {{{kbd(SPC RET)}}} | Jump to bookmark | ~bookmark-jump~ |
+| {{{kbd(SPC SPC)}}} | Find file in project | ~projectile-find-file~ |
+| {{{kbd(SPC u)}}} | Universal argument | ~universal-argument~ |
+| {{{kbd(SPC X)}}} | Org Capture | ~org-capture~ |
+| {{{kbd(SPC x)}}} | Toggle scratch buffer | ~doom/toggle-scratch-buffer~ |
+| {{{kbd(SPC ~)}}} | Toggle last popup | ~+popup/toggle~ |
+
+** Menu: Workspaces (SPC TAB)
+
+| Keys | What it does | Command |
+|-+-+-|
+| {{{kbd(SPC TAB .)}}} | Switch workspace | ~+workspace/switch-to~ |
+| {{{kbd(SPC TAB 0)}}} | Switch to final workspace | ~+workspace/switch-to-final~ |
+| {{{kbd(SPC TAB 1)}}} | Switch to 1st workspace | ~+workspace/switch-to-0~ |
+| {{{kbd(SPC TAB 2)}}} | Switch to 2nd workspace | ~+workspace/switch-to-1~ |
+| {{{kbd(SPC TAB 3)}}} | Switch to 3rd workspace | ~+workspace/switch-to-2~ |
+| {{{kbd(SPC TAB 4)}}} | Switch to 4th workspace | ~+workspace/switch-to-3~ |
+| {{{kbd(SPC TAB 5)}}} | Switch to 5th workspace | ~+workspace/switch-to-4~ |
+| {{{kbd(SPC TAB 6)}}} | Switch to 6th workspace | ~+workspace/switch-to-5~ |
+| {{{kbd(SPC TAB 7)}}} | Switch to 7th workspace | ~+workspace/switch-to-6~ |
+| {{{kbd(SPC TAB 8)}}} | Switch to 8th workspace | ~+workspace/switch-to-7~ |
+| {{{kbd(SPC TAB 9)}}} | Switch to 9th workspace | ~+workspace/switch-to-8~ |
+| {{{kbd(SPC TAB [)}}} | Previous workspace | ~+workspace/switch-left~ |
+| {{{kbd(SPC TAB ])}}} | Next workspace | ~+workspace/switch-right~ |
+| {{{kbd(SPC TAB `)}}} | Switch to last workspace | ~+workspace/other~ |
+| {{{kbd(SPC TAB D)}}} | Delete saved workspace | ~+workspace/delete~ |
+| {{{kbd(SPC TAB d)}}} | Kill this workspace | ~+workspace/kill~ |
+| {{{kbd(SPC TAB l)}}} | Load workspace from file | ~+workspace/load~ |
+| {{{kbd(SPC TAB N)}}} | New named workspace | ~+workspace/new-named~ |
+| {{{kbd(SPC TAB n)}}} | New workspace | ~+workspace/new~ |
+| {{{kbd(SPC TAB R)}}} | Restore last session | ~+workspace/restore-last-session~ |
+| {{{kbd(SPC TAB r)}}} | Rename workspace | ~+workspace/rename~ |
+| {{{kbd(SPC TAB s)}}} | Save workspace to file | ~+workspace/save~ |
+| {{{kbd(SPC TAB TAB)}}} | Display tab bar | ~+workspace/display~ |
+| {{{kbd(SPC TAB x)}}} | Kill session | ~+workspace/kill-session~ |
+
+** Menu: Buffers (SPC b)
+
+| Keys | What it does | Needs | Command |
+|-+-+-+-|
+| {{{kbd(SPC b -)}}} | Toggle narrowing |  | ~doom/toggle-narrow-buffer~ |
+| {{{kbd(SPC b [)}}} | Previous buffer |  | ~previous-buffer~ |
+| {{{kbd(SPC b ])}}} | Next buffer |  | ~next-buffer~ |
+| {{{kbd(SPC b B)}}} | Switch buffer |  | ~switch-to-buffer~ |
+| {{{kbd(SPC b b)}}} | Switch workspace buffer |  | ~persp-switch-to-buffer~ |
+| {{{kbd(SPC b C)}}} | Clone buffer other window |  | ~clone-indirect-buffer-other-window~ |
+| {{{kbd(SPC b c)}}} | Clone buffer |  | ~clone-indirect-buffer~ |
+| {{{kbd(SPC b d)}}} | Kill buffer |  | ~kill-current-buffer~ |
+| {{{kbd(SPC b I)}}} | ibuffer workspace | ~:emacs ibuffer~ | ~+ibuffer/open-for-current-workspace~ |
+| {{{kbd(SPC b i)}}} | ibuffer |  | ~ibuffer~ |
+| {{{kbd(SPC b K)}}} | Kill all buffers |  | ~doom/kill-all-buffers~ |
+| {{{kbd(SPC b k)}}} | Kill buffer |  | ~kill-current-buffer~ |
+| {{{kbd(SPC b l)}}} | Switch to last buffer |  | ~evil-switch-to-windows-last-buffer~ |
+| {{{kbd(SPC b M)}}} | Delete bookmark |  | ~bookmark-delete~ |
+| {{{kbd(SPC b m)}}} | Set bookmark |  | ~bookmark-set~ |
+| {{{kbd(SPC b N)}}} | New empty buffer |  | ~evil-buffer-new~ |
+| {{{kbd(SPC b n)}}} | Next buffer |  | ~next-buffer~ |
+| {{{kbd(SPC b O)}}} | Kill other buffers |  | ~doom/kill-other-buffers~ |
+| {{{kbd(SPC b p)}}} | Previous buffer |  | ~previous-buffer~ |
+| {{{kbd(SPC b R)}}} | Rename buffer |  | ~rename-buffer~ |
+| {{{kbd(SPC b r)}}} | Revert buffer |  | ~revert-buffer~ |
+| {{{kbd(SPC b S)}}} | Save all buffers |  | ~evil-write-all~ |
+| {{{kbd(SPC b s)}}} | Save buffer |  | ~basic-save-buffer~ |
+| {{{kbd(SPC b u)}}} | Save buffer as root |  | ~doom/sudo-save-buffer~ |
+| {{{kbd(SPC b X)}}} | Switch to scratch buffer |  | ~doom/switch-to-scratch-buffer~ |
+| {{{kbd(SPC b x)}}} | Pop up scratch buffer |  | ~doom/open-scratch-buffer~ |
+| {{{kbd(SPC b y)}}} | Yank buffer |  | ~+default/yank-buffer-contents~ |
+| {{{kbd(SPC b Z)}}} | Kill buried buffers |  | ~doom/kill-buried-buffers~ |
+| {{{kbd(SPC b z)}}} | Bury buffer |  | ~bury-buffer~ |
+
+** Menu: Code (SPC c)
+
+| Keys | What it does | Needs | Command |
+|-+-+-+-|
+| {{{kbd(SPC c a)}}} | LSP Execute code action | ~:tools lsp~ | ~eglot-code-actions~ |
+| {{{kbd(SPC c C)}}} | Recompile |  | ~recompile~ |
+| {{{kbd(SPC c c)}}} | Compile |  | ~compile~ |
+| {{{kbd(SPC c D)}}} | Jump to references |  | ~+lookup/references~ |
+| {{{kbd(SPC c d)}}} | Jump to definition |  | ~+lookup/definition~ |
+| {{{kbd(SPC c E)}}} | Evaluate & replace region |  | ~+eval:replace-region~ |
+| {{{kbd(SPC c e)}}} | Evaluate buffer/region |  | ~+eval/buffer-or-region~ |
+| {{{kbd(SPC c f)}}} | Format buffer/region | ~:editor format~ | ~+format/region-or-buffer~ |
+| {{{kbd(SPC c i)}}} | Find implementations |  | ~+lookup/implementations~ |
+| {{{kbd(SPC c j)}}} | Jump to symbol in current workspace | ~:tools lsp~ | ~consult-eglot-symbols~ |
+| {{{kbd(SPC c k)}}} | Jump to documentation |  | ~+lookup/documentation~ |
+| {{{kbd(SPC c r)}}} | LSP Rename | ~:tools lsp~ | ~eglot-rename~ |
+| {{{kbd(SPC c s)}}} | Send buffer/region to repl |  | ~+eval/buffer-or-region-in-repl~ |
+| {{{kbd(SPC c t)}}} | Find type definition |  | ~+lookup/type-definition~ |
+| {{{kbd(SPC c W)}}} | Delete trailing newlines |  | ~doom/delete-trailing-newlines~ |
+| {{{kbd(SPC c w)}}} | Delete trailing whitespace |  | ~delete-trailing-whitespace~ |
+| {{{kbd(SPC c x)}}} | List errors |  | ~+default/diagnostics~ |
+
+** Menu: Debugger (SPC d)
+
+| Keys | What it does | Needs | Command |
+|-+-+-+-|
+| {{{kbd(SPC d <)}}} | Stack select up | ~:tools debugger~ | ~dape-stack-select-up~ |
+| {{{kbd(SPC d >)}}} | Stack select down | ~:tools debugger~ | ~dape-stack-select-down~ |
+| {{{kbd(SPC d B)}}} | Breakpoint remove all | ~:tools debugger~ | ~dape-breakpoint-remove-all~ |
+| {{{kbd(SPC d b)}}} | Breakpoint toggle | ~:tools debugger~ | ~dape-breakpoint-toggle~ |
+| {{{kbd(SPC d c)}}} | Continue | ~:tools debugger~ | ~dape-continue~ |
+| {{{kbd(SPC d D)}}} | Disconnect quit | ~:tools debugger~ | ~dape-disconnect-quit~ |
+| {{{kbd(SPC d d)}}} |  | ~:tools debugger~ | ~dape~ |
+| {{{kbd(SPC d e)}}} | Breakpoint expression | ~:tools debugger~ | ~dape-breakpoint-expression~ |
+| {{{kbd(SPC d h)}}} | Breakpoint hits | ~:tools debugger~ | ~dape-breakpoint-hits~ |
+| {{{kbd(SPC d i)}}} | Info | ~:tools debugger~ | ~dape-info~ |
+| {{{kbd(SPC d l)}}} | Breakpoint log | ~:tools debugger~ | ~dape-breakpoint-log~ |
+| {{{kbd(SPC d M)}}} | Disassemble | ~:tools debugger~ | ~dape-disassemble~ |
+| {{{kbd(SPC d m)}}} | Memory | ~:tools debugger~ | ~dape-memory~ |
+| {{{kbd(SPC d n)}}} | Next | ~:tools debugger~ | ~dape-next~ |
+| {{{kbd(SPC d o)}}} | Step out | ~:tools debugger~ | ~dape-step-out~ |
+| {{{kbd(SPC d p)}}} | Pause | ~:tools debugger~ | ~dape-pause~ |
+| {{{kbd(SPC d q)}}} | Quit | ~:tools debugger~ | ~dape-quit~ |
+| {{{kbd(SPC d R)}}} | Repl | ~:tools debugger~ | ~dape-repl~ |
+| {{{kbd(SPC d r)}}} | Restart | ~:tools debugger~ | ~dape-restart~ |
+| {{{kbd(SPC d S)}}} | Select stack | ~:tools debugger~ | ~dape-select-stack~ |
+| {{{kbd(SPC d s)}}} | Step in | ~:tools debugger~ | ~dape-step-in~ |
+| {{{kbd(SPC d t)}}} | Select thread | ~:tools debugger~ | ~dape-select-thread~ |
+| {{{kbd(SPC d w)}}} | Watch dwim | ~:tools debugger~ | ~dape-watch-dwim~ |
+| {{{kbd(SPC d x)}}} | Evaluate expression | ~:tools debugger~ | ~dape-evaluate-expression~ |
+
+** Menu: Files (SPC f)
+
+| Keys | What it does | Needs | Command |
+|-+-+-+-|
+| {{{kbd(SPC f C)}}} | Copy this file |  | ~doom/copy-this-file~ |
+| {{{kbd(SPC f c)}}} | Open project editorconfig | ~:tools editorconfig~ | ~editorconfig-find-current-editorconfig~ |
+| {{{kbd(SPC f D)}}} | Delete this file |  | ~doom/delete-this-file~ |
+| {{{kbd(SPC f d)}}} | Find directory |  | ~+default/dired~ |
+| {{{kbd(SPC f E)}}} | Browse emacs.d |  | ~doom/browse-in-emacsd~ |
+| {{{kbd(SPC f e)}}} | Find file in emacs.d |  | ~doom/find-file-in-emacsd~ |
+| {{{kbd(SPC f F)}}} | Find file from here |  | ~+default/find-file-under-here~ |
+| {{{kbd(SPC f f)}}} | Find file |  | ~find-file~ |
+| {{{kbd(SPC f l)}}} | Locate file |  | ~locate~ |
+| {{{kbd(SPC f P)}}} | Browse private config |  | ~doom/open-private-config~ |
+| {{{kbd(SPC f p)}}} | Find file in private config |  | ~doom/find-file-in-private-config~ |
+| {{{kbd(SPC f R)}}} | Rename/move file |  | ~doom/move-this-file~ |
+| {{{kbd(SPC f r)}}} | Recent files |  | ~recentf-open-files~ |
+| {{{kbd(SPC f S)}}} | Save file as... |  | ~write-file~ |
+| {{{kbd(SPC f s)}}} | Save file |  | ~basic-save-buffer~ |
+| {{{kbd(SPC f U)}}} | Sudo this file |  | ~doom/sudo-this-file~ |
+| {{{kbd(SPC f u)}}} | Sudo find file |  | ~doom/sudo-find-file~ |
+| {{{kbd(SPC f Y)}}} | Yank file path from project |  | ~+default/yank-buffer-path-relative-to-project~ |
+| {{{kbd(SPC f y)}}} | Yank file path |  | ~+default/yank-buffer-path~ |
+
+** Menu: Git (SPC g)
+
+| Keys | What it does | Needs | Command |
+|-+-+-+-|
+| {{{kbd(SPC g ')}}} | Forge dispatch | ~:tools magit +forge~ | ~forge-dispatch~ |
+| {{{kbd(SPC g .)}}} | Magit file dispatch |  | ~magit-file-dispatch~ |
+| {{{kbd(SPC g /)}}} | Magit dispatch |  | ~magit-dispatch~ |
+| {{{kbd(SPC g [)}}} | Jump to previous hunk |  | ~+vc-gutter/previous-hunk~ |
+| {{{kbd(SPC g ])}}} | Jump to next hunk |  | ~+vc-gutter/next-hunk~ |
+| {{{kbd(SPC g B)}}} | Magit blame |  | ~magit-blame-addition~ |
+| {{{kbd(SPC g b)}}} | Magit switch branch |  | ~magit-branch-checkout~ |
+| {{{kbd(SPC g C)}}} | Magit clone |  | ~magit-clone~ |
+| {{{kbd(SPC g D)}}} | Magit file delete |  | ~magit-file-delete~ |
+| {{{kbd(SPC g F)}}} | Magit fetch |  | ~magit-fetch~ |
+| {{{kbd(SPC g G)}}} | Magit status here |  | ~magit-status-here~ |
+| {{{kbd(SPC g g)}}} | Magit status |  | ~magit-status~ |
+| {{{kbd(SPC g L)}}} | Magit buffer log |  | ~magit-log-buffer-file~ |
+| {{{kbd(SPC g R)}}} | Revert file |  | ~vc-revert~ |
+| {{{kbd(SPC g r)}}} | Revert hunk at point |  | ~+vc-gutter/save-and-revert-hunk~ |
+| {{{kbd(SPC g S)}}} | Git stage this file |  | ~magit-file-stage~ |
+| {{{kbd(SPC g s)}}} | Stage hunk at point |  | ~+vc-gutter/stage-hunk~ |
+| {{{kbd(SPC g t)}}} | Git time machine |  | ~git-timemachine-toggle~ |
+| {{{kbd(SPC g U)}}} | Git unstage this file |  | ~magit-file-unstage~ |
+| {{{kbd(SPC g Y)}}} | Copy link to homepage |  | ~+vc/git-link-kill-homepage~ |
+| {{{kbd(SPC g y)}}} | Copy link to remote |  | ~+vc/git-link-kill~ |
+| {{{kbd(SPC g c b)}}} | Branch |  | ~magit-branch-and-checkout~ |
+| {{{kbd(SPC g c c)}}} | Commit |  | ~magit-commit-create~ |
+| {{{kbd(SPC g c f)}}} | Fixup |  | ~magit-commit-fixup~ |
+| {{{kbd(SPC g c i)}}} | Issue | ~:tools magit +forge~ | ~forge-create-issue~ |
+| {{{kbd(SPC g c p)}}} | Pull request | ~:tools magit +forge~ | ~forge-create-pullreq~ |
+| {{{kbd(SPC g c R)}}} | Clone repo |  | ~magit-clone~ |
+| {{{kbd(SPC g c r)}}} | Initialize repo |  | ~magit-init~ |
+| {{{kbd(SPC g f c)}}} | Find commit |  | ~magit-show-commit~ |
+| {{{kbd(SPC g f f)}}} | Find file |  | ~magit-find-file~ |
+| {{{kbd(SPC g f g)}}} | Find gitconfig file |  | ~magit-find-git-config-file~ |
+| {{{kbd(SPC g f i)}}} | Find issue | ~:tools magit +forge~ | ~forge-visit-issue~ |
+| {{{kbd(SPC g f p)}}} | Find pull request | ~:tools magit +forge~ | ~forge-visit-pullreq~ |
+| {{{kbd(SPC g l i)}}} | List issues | ~:tools magit +forge~ | ~forge-list-issues~ |
+| {{{kbd(SPC g l n)}}} | List notifications | ~:tools magit +forge~ | ~forge-list-notifications~ |
+| {{{kbd(SPC g l p)}}} | List pull requests | ~:tools magit +forge~ | ~forge-list-pullreqs~ |
+| {{{kbd(SPC g l r)}}} | List repositories |  | ~magit-list-repositories~ |
+| {{{kbd(SPC g l s)}}} | List submodules |  | ~magit-list-submodules~ |
+| {{{kbd(SPC g o c)}}} | Browse commit | ~:tools magit +forge~ | ~forge-browse-commit~ |
+| {{{kbd(SPC g o h)}}} | Browse homepage |  | ~+vc/git-link-homepage~ |
+| {{{kbd(SPC g o I)}}} | Browse issues | ~:tools magit +forge~ | ~forge-browse-issues~ |
+| {{{kbd(SPC g o i)}}} | Browse an issue | ~:tools magit +forge~ | ~forge-browse-issue~ |
+| {{{kbd(SPC g o o)}}} | Browse file or region |  | ~+vc/git-link~ |
+| {{{kbd(SPC g o P)}}} | Browse pull requests | ~:tools magit +forge~ | ~forge-browse-pullreqs~ |
+| {{{kbd(SPC g o p)}}} | Browse a pull request | ~:tools magit +forge~ | ~forge-browse-pullreq~ |
+| {{{kbd(SPC g o r)}}} | Browse remote | ~:tools magit +forge~ | ~forge-browse-remote~ |
+
+** Menu: Insert (SPC i)
+
+| Keys | What it does | Command |
+|-+-+-|
+| {{{kbd(SPC i e)}}} | Emoji | ~emoji-search~ |
+| {{{kbd(SPC i F)}}} | Current file path |  |
+| {{{kbd(SPC i f)}}} | Current file name | ~+default/insert-file-path~ |
+| {{{kbd(SPC i p)}}} | Evil ex path |  |
+| {{{kbd(SPC i r)}}} | From evil register | ~evil-show-registers~ |
+| {{{kbd(SPC i s)}}} | Snippet | ~yas-insert-snippet~ |
+| {{{kbd(SPC i u)}}} | Unicode | ~insert-char~ |
+| {{{kbd(SPC i y)}}} | From clipboard | ~+default/yank-pop~ |
+
+** Menu: Notes (SPC n)
+
+| Keys | What it does | Needs | Command |
+|-+-+-+-|
+| {{{kbd(SPC n *)}}} | Search notes for symbol |  | ~+default/search-notes-for-symbol-at-point~ |
+| {{{kbd(SPC n a)}}} | Org agenda |  | ~org-agenda~ |
+| {{{kbd(SPC n C)}}} | Cancel current org-clock |  | ~org-clock-cancel~ |
+| {{{kbd(SPC n c)}}} | Toggle last org-clock |  | ~+org/toggle-last-clock~ |
+| {{{kbd(SPC n d)}}} | Open deft | ~:ui deft~ | ~deft~ |
+| {{{kbd(SPC n F)}}} | Browse notes |  | ~+default/browse-notes~ |
+| {{{kbd(SPC n f)}}} | Find file in notes |  | ~+default/find-in-notes~ |
+| {{{kbd(SPC n l)}}} | Org store link |  | ~org-store-link~ |
+| {{{kbd(SPC n m)}}} | Tags search |  | ~org-tags-view~ |
+| {{{kbd(SPC n N)}}} | Goto capture |  | ~org-capture-goto-target~ |
+| {{{kbd(SPC n n)}}} | Org capture |  | ~org-capture~ |
+| {{{kbd(SPC n o)}}} | Active org-clock |  | ~org-clock-goto~ |
+| {{{kbd(SPC n S)}}} | Search org agenda headlines |  | ~+default/org-notes-headlines~ |
+| {{{kbd(SPC n s)}}} | Search notes |  | ~+default/org-notes-search~ |
+| {{{kbd(SPC n t)}}} | Todo list |  | ~org-todo-list~ |
+| {{{kbd(SPC n v)}}} | View search |  | ~org-search-view~ |
+| {{{kbd(SPC n Y)}}} | Org export to clipboard as RTF |  | ~+org/export-to-clipboard-as-rich-text~ |
+| {{{kbd(SPC n y)}}} | Org export to clipboard |  | ~+org/export-to-clipboard~ |
+| {{{kbd(SPC n r a)}}} | Open random node | ~:lang org +roam~ | ~org-roam-node-random~ |
+| {{{kbd(SPC n r F)}}} | Find ref | ~:lang org +roam~ | ~org-roam-ref-find~ |
+| {{{kbd(SPC n r f)}}} | Find node | ~:lang org +roam~ | ~org-roam-node-find~ |
+| {{{kbd(SPC n r g)}}} | Show graph | ~:lang org +roam~ | ~org-roam-graph~ |
+| {{{kbd(SPC n r i)}}} | Insert node | ~:lang org +roam~ | ~org-roam-node-insert~ |
+| {{{kbd(SPC n r n)}}} | Capture to node | ~:lang org +roam~ | ~org-roam-capture~ |
+| {{{kbd(SPC n r R)}}} | Launch roam buffer | ~:lang org +roam~ | ~org-roam-buffer-display-dedicated~ |
+| {{{kbd(SPC n r r)}}} | Toggle roam buffer | ~:lang org +roam~ | ~org-roam-buffer-toggle~ |
+| {{{kbd(SPC n r s)}}} | Sync database | ~:lang org +roam~ | ~org-roam-db-sync~ |
+| {{{kbd(SPC n r d -)}}} | Find directory | ~:lang org +roam~ | ~org-roam-dailies-find-directory~ |
+| {{{kbd(SPC n r d b)}}} | Goto previous note | ~:lang org +roam~ | ~org-roam-dailies-goto-previous-note~ |
+| {{{kbd(SPC n r d D)}}} | Capture date | ~:lang org +roam~ | ~org-roam-dailies-capture-date~ |
+| {{{kbd(SPC n r d d)}}} | Goto date | ~:lang org +roam~ | ~org-roam-dailies-goto-date~ |
+| {{{kbd(SPC n r d f)}}} | Goto next note | ~:lang org +roam~ | ~org-roam-dailies-goto-next-note~ |
+| {{{kbd(SPC n r d M)}}} | Capture tomorrow | ~:lang org +roam~ | ~org-roam-dailies-capture-tomorrow~ |
+| {{{kbd(SPC n r d m)}}} | Goto tomorrow | ~:lang org +roam~ | ~org-roam-dailies-goto-tomorrow~ |
+| {{{kbd(SPC n r d n)}}} | Capture today | ~:lang org +roam~ | ~org-roam-dailies-capture-today~ |
+| {{{kbd(SPC n r d T)}}} | Capture today | ~:lang org +roam~ | ~org-roam-dailies-capture-today~ |
+| {{{kbd(SPC n r d t)}}} | Goto today | ~:lang org +roam~ | ~org-roam-dailies-goto-today~ |
+| {{{kbd(SPC n r d Y)}}} | Capture yesterday | ~:lang org +roam~ | ~org-roam-dailies-capture-yesterday~ |
+| {{{kbd(SPC n r d y)}}} | Goto yesterday | ~:lang org +roam~ | ~org-roam-dailies-goto-yesterday~ |
+
+** Menu: Open (SPC o)
+
+| Keys | What it does | Needs | Command |
+|-+-+-+-|
+| {{{kbd(SPC o -)}}} | Dired |  | ~dired-jump~ |
+| {{{kbd(SPC o A)}}} | Org agenda |  | ~org-agenda~ |
+| {{{kbd(SPC o b)}}} | Default browser |  | ~browse-url-of-file~ |
+| {{{kbd(SPC o D)}}} | Docker | ~:tools docker~ | ~docker~ |
+| {{{kbd(SPC o d)}}} | Start a debugger | ~:tools debugger~ | ~+debugger/start~ |
+| {{{kbd(SPC o E)}}} | Open eshell here | ~:term eshell~ | ~+eshell/here~ |
+| {{{kbd(SPC o e)}}} | Toggle eshell popup | ~:term eshell~ | ~+eshell/toggle~ |
+| {{{kbd(SPC o F)}}} | Select frame |  | ~select-frame-by-name~ |
+| {{{kbd(SPC o f)}}} | New frame |  | ~make-frame~ |
+| {{{kbd(SPC o m)}}} | Mail | ~:email mu4e~ | ~=mu4e~ |
+| {{{kbd(SPC o P)}}} | Find file in project sidebar | ~:ui treemacs~ | ~treemacs-find-file~ |
+| {{{kbd(SPC o p)}}} | Project sidebar | ~:ui treemacs~ | ~+treemacs/toggle~ |
+| {{{kbd(SPC o R)}}} | REPL (same window) |  | ~+eval/open-repl-same-window~ |
+| {{{kbd(SPC o r)}}} | REPL |  | ~+eval/open-repl-other-window~ |
+| {{{kbd(SPC o T)}}} | Open vterm here | ~:term vterm~ | ~+vterm/here~ |
+| {{{kbd(SPC o t)}}} | Toggle vterm popup | ~:term vterm~ | ~+vterm/toggle~ |
+| {{{kbd(SPC o a a)}}} | Agenda |  | ~org-agenda~ |
+| {{{kbd(SPC o a m)}}} | Tags search |  | ~org-tags-view~ |
+| {{{kbd(SPC o a t)}}} | Todo list |  | ~org-todo-list~ |
+| {{{kbd(SPC o a v)}}} | View search |  | ~org-search-view~ |
+
+** Menu: Projects (SPC p)
+
+| Keys | What it does | Command |
+|-+-+-|
+| {{{kbd(SPC p !)}}} | Run cmd in project root | ~projectile-run-shell-command-in-root~ |
+| {{{kbd(SPC p &)}}} | Async cmd in project root | ~projectile-run-async-shell-command-in-root~ |
+| {{{kbd(SPC p .)}}} | Browse project | ~+default/browse-project~ |
+| {{{kbd(SPC p >)}}} | Browse other project | ~doom/browse-in-other-project~ |
+| {{{kbd(SPC p a)}}} | Add new project | ~projectile-add-known-project~ |
+| {{{kbd(SPC p b)}}} | Switch to project buffer | ~projectile-switch-to-buffer~ |
+| {{{kbd(SPC p C)}}} | Repeat last command | ~projectile-repeat-last-command~ |
+| {{{kbd(SPC p c)}}} | Compile in project | ~projectile-compile-project~ |
+| {{{kbd(SPC p D)}}} | Discover projects in folder | ~+default/discover-projects~ |
+| {{{kbd(SPC p d)}}} | Remove known project | ~projectile-remove-known-project~ |
+| {{{kbd(SPC p e)}}} | Edit project .dir-locals | ~projectile-edit-dir-locals~ |
+| {{{kbd(SPC p F)}}} | Find file in other project | ~doom/find-file-in-other-project~ |
+| {{{kbd(SPC p f)}}} | Find file in project | ~projectile-find-file~ |
+| {{{kbd(SPC p g)}}} | Configure project | ~projectile-configure-project~ |
+| {{{kbd(SPC p i)}}} | Invalidate project cache | ~projectile-invalidate-cache~ |
+| {{{kbd(SPC p k)}}} | Kill project buffers | ~projectile-kill-buffers~ |
+| {{{kbd(SPC p o)}}} | Find sibling file | ~find-sibling-file~ |
+| {{{kbd(SPC p p)}}} | Switch project | ~projectile-switch-project~ |
+| {{{kbd(SPC p R)}}} | Run project | ~projectile-run-project~ |
+| {{{kbd(SPC p r)}}} | Find recent project files | ~projectile-recentf~ |
+| {{{kbd(SPC p s)}}} | Save project files | ~projectile-save-project-buffers~ |
+| {{{kbd(SPC p T)}}} | Test project | ~projectile-test-project~ |
+| {{{kbd(SPC p X)}}} | Switch to scratch buffer | ~doom/switch-to-project-scratch-buffer~ |
+| {{{kbd(SPC p x)}}} | Toggle scratch buffer | ~doom/toggle-project-scratch-buffer~ |
+
+** Menu: Quit and session (SPC q)
+
+| Keys | What it does | Command |
+|-+-+-|
+| {{{kbd(SPC q d)}}} | Restart emacs server | ~+default/restart-server~ |
+| {{{kbd(SPC q F)}}} | Clear current frame | ~doom/kill-all-buffers~ |
+| {{{kbd(SPC q f)}}} | Delete frame | ~delete-frame~ |
+| {{{kbd(SPC q K)}}} | Kill Emacs (and daemon) | ~save-buffers-kill-emacs~ |
+| {{{kbd(SPC q L)}}} | Restore session from file | ~doom/load-session~ |
+| {{{kbd(SPC q l)}}} | Restore last session | ~doom/quickload-session~ |
+| {{{kbd(SPC q Q)}}} | Quit Emacs without saving | ~evil-quit-all-with-error-code~ |
+| {{{kbd(SPC q q)}}} | Quit Emacs | ~save-buffers-kill-terminal~ |
+| {{{kbd(SPC q r)}}} | Restart Emacs | ~doom/restart~ |
+| {{{kbd(SPC q S)}}} | Save session to file | ~doom/save-session~ |
+| {{{kbd(SPC q s)}}} | Quick save current session | ~doom/quicksave-session~ |
+
+** Menu: Search (SPC s)
+
+| Keys | What it does | Needs | Command |
+|-+-+-+-|
+| {{{kbd(SPC s B)}}} | Search all open buffers |  |  |
+| {{{kbd(SPC s b)}}} | Search buffer |  | ~+default/search-buffer~ |
+| {{{kbd(SPC s D)}}} | Search other directory |  | ~+default/search-other-cwd~ |
+| {{{kbd(SPC s d)}}} | Search current directory |  | ~+default/search-cwd~ |
+| {{{kbd(SPC s e)}}} | Search .emacs.d |  | ~+default/search-emacsd~ |
+| {{{kbd(SPC s f)}}} | Locate file |  | ~locate~ |
+| {{{kbd(SPC s I)}}} | Jump to symbol in open buffers |  | ~consult-imenu-multi~ |
+| {{{kbd(SPC s i)}}} | Jump to symbol |  | ~imenu~ |
+| {{{kbd(SPC s j)}}} | Jump list |  | ~evil-show-jumps~ |
+| {{{kbd(SPC s K)}}} | Look up in all docsets | ~:tools lookup +docsets~ | ~+lookup/in-all-docsets~ |
+| {{{kbd(SPC s k)}}} | Look up in local docsets | ~:tools lookup +docsets~ | ~+lookup/in-docsets~ |
+| {{{kbd(SPC s L)}}} | Jump to link |  | ~ffap-menu~ |
+| {{{kbd(SPC s l)}}} | Jump to visible link |  | ~link-hint-open-link~ |
+| {{{kbd(SPC s m)}}} | Jump to bookmark |  | ~bookmark-jump~ |
+| {{{kbd(SPC s O)}}} | Look up online (w/ prompt) |  | ~+lookup/online-select~ |
+| {{{kbd(SPC s o)}}} | Look up online |  | ~+lookup/online~ |
+| {{{kbd(SPC s P)}}} | Search other project |  | ~+default/search-other-project~ |
+| {{{kbd(SPC s p)}}} | Search project |  | ~+default/search-project~ |
+| {{{kbd(SPC s r)}}} | Jump to mark |  | ~evil-show-marks~ |
+| {{{kbd(SPC s S)}}} | Search buffer for thing at point |  | ~+vertico/search-symbol-at-point~ |
+| {{{kbd(SPC s s)}}} | Search buffer |  | ~+default/search-buffer~ |
+| {{{kbd(SPC s T)}}} | Thesaurus |  | ~+lookup/synonyms~ |
+| {{{kbd(SPC s t)}}} | Dictionary |  | ~+lookup/dictionary-definition~ |
+| {{{kbd(SPC s u)}}} | Undo history |  | ~vundo~ |
+
+** Menu: Toggle (SPC t)
+
+| Keys | What it does | Needs | Command |
+|-+-+-+-|
+| {{{kbd(SPC t b)}}} | Big mode |  | ~doom-big-font-mode~ |
+| {{{kbd(SPC t c)}}} | Fill Column Indicator |  | ~global-display-fill-column-indicator-mode~ |
+| {{{kbd(SPC t d)}}} | Diff Highlights (Git Gutter) |  | ~diff-hl-mode~ |
+| {{{kbd(SPC t F)}}} | Frame fullscreen |  | ~toggle-frame-fullscreen~ |
+| {{{kbd(SPC t f)}}} | Flycheck |  | ~flycheck-mode~ |
+| {{{kbd(SPC t g)}}} | Evil goggles |  | ~evil-goggles-mode~ |
+| {{{kbd(SPC t I)}}} | Indent style |  | ~doom/toggle-indent-style~ |
+| {{{kbd(SPC t i)}}} | Indent guides | ~:ui indent-guides~ | ~indent-bars-mode~ |
+| {{{kbd(SPC t l)}}} | Line numbers |  | ~doom/toggle-line-numbers~ |
+| {{{kbd(SPC t m)}}} | Minimap | ~:ui minimap~ | ~demap-toggle~ |
+| {{{kbd(SPC t p)}}} | Slide show | ~:lang org +present~ | ~org-tree-slide-mode~ |
+| {{{kbd(SPC t r)}}} | Read-only mode |  | ~read-only-mode~ |
+| {{{kbd(SPC t s)}}} | Spell checker | ~:checkers spell~ | ~flyspell-mode~ |
+| {{{kbd(SPC t v)}}} | Visible mode |  | ~visible-mode~ |
+| {{{kbd(SPC t w)}}} | Soft line wrapping |  | ~visual-line-mode~ |
+| {{{kbd(SPC t Z)}}} | Zen mode (fullscreen) | ~:ui zen~ | ~+zen/toggle-fullscreen~ |
+| {{{kbd(SPC t z)}}} | Zen mode | ~:ui zen~ | ~+zen/toggle~ |
+
+* About this reference
+
+*Versions.* Written for and checked with Doom 2.2.4 (commit =49213b4=, December 2026) with modules 26.12.0 (=e32ae69=), on Emacs 29.3. Doom changes; when a key does something else for you, {{{kbd(SPC h k)}}} is right and this text is wrong.
+
+*What was checked.* A script reads the keys and commands from the tables and asks a running Doom whether each key really runs that command, in the right kind of buffer and state. Rows without a command name are described in words and were not compared by the script, though many were tried by hand. The behaviour described in the chapters on buffers, windows, popups, workspaces, search and replace, Dired and Git was tried with real key presses.
+
+The mode line and three small packages could not be downloaded in the test environment, so {{{kbd(g =)}}} and {{{kbd(g -)}}} were only checked for being bound.
+
+*What was not checked.* Keys on a Mac and on Windows, terminals, language servers and debuggers, Neotree, Zen mode, and anything that needs a graphical window, such as fonts and the look of the completion list. These parts follow Doom's source code and documentation.
+
+*Licence.* MIT, the same as Doom Emacs. This is an independent guide, not an official part of the Doom project. It was written by Claude Opus 5.6 (Anthropic).
+
