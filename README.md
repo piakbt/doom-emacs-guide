@@ -9,8 +9,9 @@ Two documents that go together:
   search, projects, editing, code, files, Git, configuration, troubleshooting,
   and the complete `SPC` menu.
 
-The same as web pages: open `docs/index.html` in a browser, or turn on GitHub
-Pages for the `docs` folder.
+The same as a website, with the whole reference on one page:
+**[piakbt.github.io/doom-emacs-guide](https://piakbt.github.io/doom-emacs-guide/)**.
+To read it offline, open `docs/index.html` in a browser.
 
 The guide describes Doom's default configuration with Vim keys. Things that need
 a module which is off by default are marked.
