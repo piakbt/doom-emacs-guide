@@ -80,6 +80,7 @@ You can remember most of the menu as short phrases instead of key sequences. Eve
 | {{{kbd(SPC f r)}}} | file, recent | ~recentf-open-files~ |
 | {{{kbd(SPC b s)}}} | buffer, save | ~basic-save-buffer~ |
 | {{{kbd(SPC b k)}}} | buffer, kill | ~kill-current-buffer~ |
+| {{{kbd(SPC w s)}}} | window, split | ~evil-window-split~ |
 | {{{kbd(SPC w v)}}} | window, vertical split | ~evil-window-vsplit~ |
 | {{{kbd(SPC p p)}}} | project, project | ~projectile-switch-project~ |
 | {{{kbd(SPC s p)}}} | search, project | ~+default/search-project~ |

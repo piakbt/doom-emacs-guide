@@ -81,6 +81,7 @@ You can remember most of the menu as short phrases instead of key sequences. Eve
 | <kbd>SPC f r</kbd> | file, recent | `recentf-open-files` |
 | <kbd>SPC b s</kbd> | buffer, save | `basic-save-buffer` |
 | <kbd>SPC b k</kbd> | buffer, kill | `kill-current-buffer` |
+| <kbd>SPC w s</kbd> | window, split | `evil-window-split` |
 | <kbd>SPC w v</kbd> | window, vertical split | `evil-window-vsplit` |
 | <kbd>SPC p p</kbd> | project, project | `projectile-switch-project` |
 | <kbd>SPC s p</kbd> | search, project | `+default/search-project` |
