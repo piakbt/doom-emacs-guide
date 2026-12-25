@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-25 Fri 12:18 -->
+<!-- 2026-12-25 Fri 12:54 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Doom Emacs Reference</title>
@@ -52,6 +52,7 @@ td kbd{white-space:nowrap}
 <li><a href="#how-keys-are-written">How keys are written</a></li>
 <li><a href="#the-levels-of-doom">The levels of Doom</a></li>
 <li><a href="#the-leader-key">The leader key</a></li>
+<li><a href="#keys-as-words">Keys as words</a></li>
 <li><a href="#the-local-leader">The local leader</a></li>
 <li><a href="#the-menu-panel">The menu panel</a></li>
 <li><a href="#prefix-arguments">Prefix arguments</a></li>
@@ -537,6 +538,156 @@ Some keys sit directly on the first level because they are used all the time:
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div id="outline-container-keys-as-words" class="outline-3">
+<h3 id="keys-as-words">Keys as words</h3>
+<div class="outline-text-3" id="text-keys-as-words">
+<p>
+You can remember most of the menu as short phrases instead of key sequences. Every submenu has a name, which the menu panel shows, and in most cases its key is the first letter of the name. So <kbd>SPC f f</kbd> is <i>file, find</i>, and in an Org file <kbd>SPC m d s</kbd> is <i>mode, date, schedule</i>.
+</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Keys</th>
+<th scope="col" class="org-left">Read it as</th>
+<th scope="col" class="org-left">Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><kbd>SPC f f</kbd></td>
+<td class="org-left">file, find</td>
+<td class="org-left"><code>find-file</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC f s</kbd></td>
+<td class="org-left">file, save</td>
+<td class="org-left"><code>basic-save-buffer</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC f r</kbd></td>
+<td class="org-left">file, recent</td>
+<td class="org-left"><code>recentf-open-files</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC b s</kbd></td>
+<td class="org-left">buffer, save</td>
+<td class="org-left"><code>basic-save-buffer</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC b k</kbd></td>
+<td class="org-left">buffer, kill</td>
+<td class="org-left"><code>kill-current-buffer</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC w v</kbd></td>
+<td class="org-left">window, vertical split</td>
+<td class="org-left"><code>evil-window-vsplit</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC p p</kbd></td>
+<td class="org-left">project, project</td>
+<td class="org-left"><code>projectile-switch-project</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC s p</kbd></td>
+<td class="org-left">search, project</td>
+<td class="org-left"><code>+default/search-project</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC g g</kbd></td>
+<td class="org-left">git, git</td>
+<td class="org-left"><code>magit-status</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC h k</kbd></td>
+<td class="org-left">help, key</td>
+<td class="org-left"><code>describe-key</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC h f</kbd></td>
+<td class="org-left">help, function</td>
+<td class="org-left"><code>describe-function</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC t l</kbd></td>
+<td class="org-left">toggle, line numbers</td>
+<td class="org-left"><code>doom/toggle-line-numbers</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC q r</kbd></td>
+<td class="org-left">quit, restart</td>
+<td class="org-left"><code>doom/restart</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC n a</kbd></td>
+<td class="org-left">notes, agenda</td>
+<td class="org-left"><code>org-agenda</code></td>
+</tr>
+
+<tr>
+<td class="org-left"><kbd>SPC n s</kbd></td>
+<td class="org-left">notes, search</td>
+<td class="org-left"><code>+default/org-notes-search</code></td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Say the words while you press the keys. After a few days the phrase comes first and the fingers follow.
+</p>
+
+<p>
+<b>A few patterns save even more memory:</b>
+</p>
+
+<ul class="org-ul">
+<li><b>First the area, then the action.</b> If you know what you are dealing with (a file, a buffer, a window), you know the first letter. Press it and read the rest.</li>
+<li><b>A letter pressed twice is the most common action of the menu:</b> <kbd>SPC f f</kbd>, <kbd>SPC b b</kbd>, <kbd>SPC p p</kbd>, <kbd>SPC g g</kbd>, <kbd>SPC s s</kbd>, <kbd>SPC n n</kbd>, <kbd>SPC TAB TAB</kbd>.</li>
+<li><b>A capital letter is a variation of the small one:</b> larger, elsewhere, or the opposite. <kbd>SPC b k</kbd> kills this buffer, <kbd>SPC b K</kbd> all of them. <kbd>SPC s p</kbd> searches this project, <kbd>SPC s P</kbd> another one.</li>
+<li><b>Brackets mean previous and next:</b> <kbd>&#91; b</kbd> and <kbd>&#93; b</kbd> for buffers, <kbd>&#91; d</kbd> and <kbd>&#93; d</kbd> for Git differences, <kbd>&#91; w</kbd> and <kbd>&#93; w</kbd> for workspaces.</li>
+<li><b>h j k l are directions everywhere:</b> left, down, up, right, for the cursor, for windows and in lists.</li>
+<li><b>Vim's own keys are words too:</b> <kbd>c i w</kbd> is <i>change inner word</i>, <kbd>d a p</kbd> is <i>delete a paragraph</i>.</li>
+</ul>
+
+<p>
+<b>Some keys are not words,</b> and there is no point in looking for one:
+</p>
+
+<ul class="org-ul">
+<li><kbd>SPC x</kbd> is the scratch buffer and <kbd>SPC X</kbd> is Org capture. The first is a draft pad, the second files a note in your Org files.</li>
+<li><kbd>SPC m</kbd> is officially the <i>local leader</i>. Reading it as <i>mode</i> works well, because the menu belongs to the current major mode.</li>
+<li>When a letter is taken, another one from the word has to do: in Org files <kbd>SPC m b</kbd> is the menu for ta<b>b</b>les, because <kbd>SPC m t</kbd> is <i>todo</i>.</li>
+<li><kbd>SPC ,</kbd>, <kbd>SPC .</kbd>, <kbd>SPC &#96;</kbd> and the other signs have no word. They are used so often that the fingers learn them quickly.</li>
+</ul>
+
+<p>
+Is this official? The names of the menus are: they are part of Doom, and you see them in the panel. The readings of the single keys and the patterns are this guide's, drawn from Doom's key definitions; Doom's own documentation does not explain them.
+</p>
 </div>
 </div>
 <div id="outline-container-the-local-leader" class="outline-3">

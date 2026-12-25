@@ -3,6 +3,7 @@
 #+language: en
 #+options: toc:2 num:nil ^:nil author:nil date:nil
 #+macro: kbd @@html:<kbd>$1</kbd>@@
+#+macro: b @@html:<b>$1</b>@@
 #+macro: ikbd @@html:<kbd class="i" title="Insert state">$1</kbd><sup>i</sup>@@
 #+macro: vkbd @@html:<kbd class="v" title="Visual state">$1</kbd><sup>v</sup>@@
 
@@ -67,6 +68,48 @@ Some keys sit directly on the first level because they are used all the time:
 | {{{kbd(SPC RET)}}}  | Jump to a bookmark                        | ~bookmark-jump~ |
 | {{{kbd(SPC a)}}}    | Actions for the thing at the cursor       | ~embark-act~ |
 | {{{kbd(SPC u)}}}    | Prefix argument for the next command      | ~universal-argument~ |
+
+** Keys as words
+
+You can remember most of the menu as short phrases instead of key sequences. Every submenu has a name, which the menu panel shows, and in most cases its key is the first letter of the name. So {{{kbd(SPC f f)}}} is /file, find/, and in an Org file {{{kbd(SPC m d s)}}} is /mode, date, schedule/.
+
+| Keys | Read it as | Command |
+|------+------------+---------|
+| {{{kbd(SPC f f)}}} | file, find | ~find-file~ |
+| {{{kbd(SPC f s)}}} | file, save | ~basic-save-buffer~ |
+| {{{kbd(SPC f r)}}} | file, recent | ~recentf-open-files~ |
+| {{{kbd(SPC b s)}}} | buffer, save | ~basic-save-buffer~ |
+| {{{kbd(SPC b k)}}} | buffer, kill | ~kill-current-buffer~ |
+| {{{kbd(SPC w v)}}} | window, vertical split | ~evil-window-vsplit~ |
+| {{{kbd(SPC p p)}}} | project, project | ~projectile-switch-project~ |
+| {{{kbd(SPC s p)}}} | search, project | ~+default/search-project~ |
+| {{{kbd(SPC g g)}}} | git, git | ~magit-status~ |
+| {{{kbd(SPC h k)}}} | help, key | ~describe-key~ |
+| {{{kbd(SPC h f)}}} | help, function | ~describe-function~ |
+| {{{kbd(SPC t l)}}} | toggle, line numbers | ~doom/toggle-line-numbers~ |
+| {{{kbd(SPC q r)}}} | quit, restart | ~doom/restart~ |
+| {{{kbd(SPC n a)}}} | notes, agenda | ~org-agenda~ |
+| {{{kbd(SPC n s)}}} | notes, search | ~+default/org-notes-search~ |
+
+Say the words while you press the keys. After a few days the phrase comes first and the fingers follow.
+
+*A few patterns save even more memory:*
+
+- *First the area, then the action.* If you know what you are dealing with (a file, a buffer, a window), you know the first letter. Press it and read the rest.
+- *A letter pressed twice is the most common action of the menu:* {{{kbd(SPC f f)}}}, {{{kbd(SPC b b)}}}, {{{kbd(SPC p p)}}}, {{{kbd(SPC g g)}}}, {{{kbd(SPC s s)}}}, {{{kbd(SPC n n)}}}, {{{kbd(SPC TAB TAB)}}}.
+- *A capital letter is a variation of the small one:* larger, elsewhere, or the opposite. {{{kbd(SPC b k)}}} kills this buffer, {{{kbd(SPC b K)}}} all of them. {{{kbd(SPC s p)}}} searches this project, {{{kbd(SPC s P)}}} another one.
+- *Brackets mean previous and next:* {{{kbd([ b)}}} and {{{kbd(] b)}}} for buffers, {{{kbd([ d)}}} and {{{kbd(] d)}}} for Git differences, {{{kbd([ w)}}} and {{{kbd(] w)}}} for workspaces.
+- *h j k l are directions everywhere:* left, down, up, right, for the cursor, for windows and in lists.
+- *Vim's own keys are words too:* {{{kbd(c i w)}}} is /change inner word/, {{{kbd(d a p)}}} is /delete a paragraph/.
+
+*Some keys are not words,* and there is no point in looking for one:
+
+- {{{kbd(SPC x)}}} is the scratch buffer and {{{kbd(SPC X)}}} is Org capture. The first is a draft pad, the second files a note in your Org files.
+- {{{kbd(SPC m)}}} is officially the /local leader/. Reading it as /mode/ works well, because the menu belongs to the current major mode.
+- When a letter is taken, another one from the word has to do: in Org files {{{kbd(SPC m b)}}} is the menu for ta{{{b(b)}}}les, because {{{kbd(SPC m t)}}} is /todo/.
+- {{{kbd(SPC \,)}}}, {{{kbd(SPC .)}}}, {{{kbd(SPC `)}}} and the other signs have no word. They are used so often that the fingers learn them quickly.
+
+Is this official? The names of the menus are: they are part of Doom, and you see them in the panel. The readings of the single keys and the patterns are this guide's, drawn from Doom's key definitions; Doom's own documentation does not explain them.
 
 ** The local leader
 

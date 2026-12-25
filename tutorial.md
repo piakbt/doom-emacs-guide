@@ -88,6 +88,8 @@ You do not memorise the menu. You press <kbd>SPC</kbd> and read it.
 
 **What to take away.** Whenever you wonder "how do I…?", there are two answers that always work: open the menu with <kbd>SPC</kbd> and read, or press <kbd>SPC :</kbd> and type a word that describes what you want.
 
+**How to remember keys.** Read them as words: <kbd>SPC f f</kbd> is *file, find*, <kbd>SPC b s</kbd> is *buffer, save*, <kbd>SPC h k</kbd> is *help, key*. Most of the menu works like this, so a new key is often one you can guess. The reference has [the patterns and the exceptions](reference/01-finding-your-way.md#keys-as-words).
+
 **On your own.** Find, using only the menu, the key that opens recent files. Then find it again through <kbd>SPC :</kbd>.
 
 More: [Finding your way](reference/01-finding-your-way.md#finding-your-way).

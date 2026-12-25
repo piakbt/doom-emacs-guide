@@ -51,7 +51,7 @@ request of [piakbt](https://github.com/piakbt), on 24 December 2026.
   documentation of Doom, and on how a running Doom behaved. The appendix with the
   `SPC` menu was read out of a running Doom by a script.
 - **Checking keys.** A script compared every key that is listed with a command
-  name with a running Doom: 646 with the default modules, 701 with optional modules
+  name with a running Doom: 661 with the default modules, 716 with optional modules
   switched on, no mismatches in the last run. A deliberately wrong entry was
   caught, so the script does find mistakes.
 - **Checking behaviour.** Claude played nearly all steps of the lessons, and much of what

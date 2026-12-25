@@ -68,6 +68,51 @@ Some keys sit directly on the first level because they are used all the time:
 | <kbd>SPC u</kbd> | Prefix argument for the next command | `universal-argument` |
 
 
+<a id="keys-as-words"></a>
+
+## Keys as words
+
+You can remember most of the menu as short phrases instead of key sequences. Every submenu has a name, which the menu panel shows, and in most cases its key is the first letter of the name. So <kbd>SPC f f</kbd> is *file, find*, and in an Org file <kbd>SPC m d s</kbd> is *mode, date, schedule*.
+
+| Keys | Read it as | Command |
+|---|---|---|
+| <kbd>SPC f f</kbd> | file, find | `find-file` |
+| <kbd>SPC f s</kbd> | file, save | `basic-save-buffer` |
+| <kbd>SPC f r</kbd> | file, recent | `recentf-open-files` |
+| <kbd>SPC b s</kbd> | buffer, save | `basic-save-buffer` |
+| <kbd>SPC b k</kbd> | buffer, kill | `kill-current-buffer` |
+| <kbd>SPC w v</kbd> | window, vertical split | `evil-window-vsplit` |
+| <kbd>SPC p p</kbd> | project, project | `projectile-switch-project` |
+| <kbd>SPC s p</kbd> | search, project | `+default/search-project` |
+| <kbd>SPC g g</kbd> | git, git | `magit-status` |
+| <kbd>SPC h k</kbd> | help, key | `describe-key` |
+| <kbd>SPC h f</kbd> | help, function | `describe-function` |
+| <kbd>SPC t l</kbd> | toggle, line numbers | `doom/toggle-line-numbers` |
+| <kbd>SPC q r</kbd> | quit, restart | `doom/restart` |
+| <kbd>SPC n a</kbd> | notes, agenda | `org-agenda` |
+| <kbd>SPC n s</kbd> | notes, search | `+default/org-notes-search` |
+
+Say the words while you press the keys. After a few days the phrase comes first and the fingers follow.
+
+**A few patterns save even more memory:**
+
+-   **First the area, then the action.** If you know what you are dealing with (a file, a buffer, a window), you know the first letter. Press it and read the rest.
+-   **A letter pressed twice is the most common action of the menu:** <kbd>SPC f f</kbd>, <kbd>SPC b b</kbd>, <kbd>SPC p p</kbd>, <kbd>SPC g g</kbd>, <kbd>SPC s s</kbd>, <kbd>SPC n n</kbd>, <kbd>SPC TAB TAB</kbd>.
+-   **A capital letter is a variation of the small one:** larger, elsewhere, or the opposite. <kbd>SPC b k</kbd> kills this buffer, <kbd>SPC b K</kbd> all of them. <kbd>SPC s p</kbd> searches this project, <kbd>SPC s P</kbd> another one.
+-   **Brackets mean previous and next:** <kbd>&#91; b</kbd> and <kbd>&#93; b</kbd> for buffers, <kbd>&#91; d</kbd> and <kbd>&#93; d</kbd> for Git differences, <kbd>&#91; w</kbd> and <kbd>&#93; w</kbd> for workspaces.
+-   **h j k l are directions everywhere:** left, down, up, right, for the cursor, for windows and in lists.
+-   **Vim's own keys are words too:** <kbd>c i w</kbd> is *change inner word*, <kbd>d a p</kbd> is *delete a paragraph*.
+
+**Some keys are not words,** and there is no point in looking for one:
+
+-   <kbd>SPC x</kbd> is the scratch buffer and <kbd>SPC X</kbd> is Org capture. The first is a draft pad, the second files a note in your Org files.
+-   <kbd>SPC m</kbd> is officially the *local leader*. Reading it as *mode* works well, because the menu belongs to the current major mode.
+-   When a letter is taken, another one from the word has to do: in Org files <kbd>SPC m b</kbd> is the menu for ta<b>b</b>les, because <kbd>SPC m t</kbd> is *todo*.
+-   <kbd>SPC ,</kbd>, <kbd>SPC .</kbd>, <kbd>SPC &#96;</kbd> and the other signs have no word. They are used so often that the fingers learn them quickly.
+
+Is this official? The names of the menus are: they are part of Doom, and you see them in the panel. The readings of the single keys and the patterns are this guide's, drawn from Doom's key definitions; Doom's own documentation does not explain them.
+
+
 <a id="the-local-leader"></a>
 
 ## The local leader
