@@ -15,7 +15,7 @@
 
 (defun b-set-ids ()
   "Give every heading a readable, stable anchor; return (ID . CHAPTER-FILE) pairs."
-  (let (seen res (n 0) file)
+  (let ((seen (list "table-of-contents" "content")) res (n 0) file)
     (org-map-entries
      (lambda ()
        (let* ((title (b-plain (org-get-heading t t t t))) (base (b-slug title)) (id base) (i 1))
@@ -99,13 +99,13 @@
     (b-prepare (cdr d)) (b-set-ids)
     (let ((out (b-export 'html (list :html-head (concat "<style>\n" b-css "</style>") :html-postamble nil)))
           (nav (if (equal b-doc "tut")
-                   "<nav class=\"top\"><strong>Tutorial</strong> <a href=\"doom-emacs-reference.html\">Reference</a></nav>"
-                 "<nav class=\"top\"><a href=\"doom-emacs-tutorial.html\">Tutorial</a> <strong>Reference</strong></nav>")))
+                   "<nav class=\"top\"><strong>Doom tutorial</strong> <a href=\"doom-emacs-reference.html\">Doom reference</a> <a href=\"https://piakbt.github.io/doom-org-guide/\">Org guide</a> <a href=\"https://piakbt.github.io/doom-org-manual/\">Org manual</a> <a href=\"https://piakbt.github.io/doom-org-roam-manual/\">Org-roam manual</a></nav>"
+                 "<nav class=\"top\"><a href=\"doom-emacs-tutorial.html\">Doom tutorial</a> <strong>Doom reference</strong> <a href=\"https://piakbt.github.io/doom-org-guide/\">Org guide</a> <a href=\"https://piakbt.github.io/doom-org-manual/\">Org manual</a> <a href=\"https://piakbt.github.io/doom-org-roam-manual/\">Org-roam manual</a></nav>")))
       (setq out (string-replace "<body>" (if (equal b-doc "ref") "<body class=\"ref\">" "<body>") out))
       (setq out (replace-regexp-in-string "<div id=\"content\"[^>]*>" (lambda (m) (concat m "\n" nav)) out t t))
       (with-temp-file (expand-file-name (concat "docs/" (file-name-base (cdr d)) ".html") b-dir) (insert (string-trim out) "\n")))))
 (with-temp-file (expand-file-name "docs/index.html" b-dir)
-  (insert "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Doom Emacs guide</title>\n<style>\n" b-css "</style>\n</head>\n<body>\n<div id=\"content\">\n<h1 class=\"title\">Doom Emacs guide</h1>\n<p><a href=\"doom-emacs-tutorial.html\"><strong>Tutorial</strong></a>: fourteen short lessons, from the first start to daily work.</p>\n<p><a href=\"doom-emacs-reference.html\"><strong>Reference</strong></a>: buffers, windows, panels, workspaces, search, Git, configuration, and every key of the leader menu.</p>\n</div>\n</body>\n</html>\n"))
+  (insert "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Doom Emacs guide</title>\n<style>\n" b-css "</style>\n</head>\n<body>\n<div id=\"content\">\n<h1 class=\"title\">Doom Emacs guide</h1>\n<p><a href=\"doom-emacs-tutorial.html\"><strong>Tutorial</strong></a>: fourteen short lessons, from the first start to daily work.</p>\n<p><a href=\"doom-emacs-reference.html\"><strong>Reference</strong></a>: buffers, windows, panels, workspaces, search, Git, configuration, and every key of the leader menu.</p>\n<h2>Related guides</h2>\n<p><a href=\"https://piakbt.github.io/doom-org-guide/\"><strong>Org guide</strong></a>: Org mode in brief, with Doom's keys.</p>\n<p><a href=\"https://piakbt.github.io/doom-org-manual/\"><strong>Org manual</strong></a>: the full reference for Org mode.</p>\n<p><a href=\"https://piakbt.github.io/doom-org-roam-manual/\"><strong>Org-roam manual</strong></a>: linked notes.</p>\n</div>\n</body>\n</html>\n"))
 
 ;;; Markdown
 (defun b-md (doc)

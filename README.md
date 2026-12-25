@@ -36,6 +36,12 @@ To check the guide against your own setup:
 
     test/run.sh
 
+## Related guides
+
+- [doom-org-guide](https://github.com/piakbt/doom-org-guide): Org mode in brief
+- [doom-org-manual](https://github.com/piakbt/doom-org-manual): the full Org manual
+- [doom-org-roam-manual](https://github.com/piakbt/doom-org-roam-manual): Org-roam, linked notes
+
 ## How this was made
 
 This guide was written by Claude Opus 5.6, an AI model by Anthropic, at the
